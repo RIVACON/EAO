@@ -1,0 +1,25 @@
+# packages needed for EAO development and testing
+name: eao_env
+
+channels:
+  - conda-forge
+  - nodefaults
+  #  - defaults
+
+dependencies:
+  - python
+  - pip
+  - jupyter
+  - pytest
+  - pytest-cov
+  - numpy
+  - pandas
+  - pytz
+  - scipy
+  - openpyxl
+  - cvxpy
+  - cvxopt
+  - pyscipopt
+  - highspy
+  - networkx
+  - matplotlib
