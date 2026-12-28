@@ -24,8 +24,8 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Optimally supplying a minimum share of green energy" href="../green_ppa/sample_green_ppa.html" />
-    <link rel="prev" title="Einfaches Beispiel “Strom und Wärme”" href="../power_and_heat/power_and_heat_sample.html" /> 
+    <link rel="next" title="Split Optimization" href="../split_optimization/split_optimization.html" />
+    <link rel="prev" title="Robust optimization - example with szenario analysis" href="../robust_optimization/robust_optimization_szenarios.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -51,39 +51,25 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="../../samples.html">Samples</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#simple-start-optimizing-power-consumption-with-battery-pv">Simple start: Optimizing power consumption with battery &amp; PV</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#illustration-small-power-and-heat-network-in-german">Illustration: Small power and heat network (in German)</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#handling-large-problems">Handling large problems</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#getting-started">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#assets-and-portfolios">Assets and portfolios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#contracts-and-markets">Contracts and markets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#reserve-marketing">Reserve marketing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#uncertainty">Uncertainty</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#large-problems">Large problems</a><ul class="current">
 <li class="toctree-l3 current"><a class="current reference internal" href="#">Large problems: Recipes and EAO strategy</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#Basics---setting-things-up">Basics - setting things up</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Large-problems---focus-on-memory">Large problems - focus on memory</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Run-time---divide-&amp;-conquer-and-LPs-vs.-MIPs">Run-time - divide &amp; conquer and LPs vs. MIPs</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#Large-problems---focus-on-memory">Large problems - focus on memory</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Seemingly-%22large%22-problem,-that-actually-isn't">Seemingly “large” problem, that actually isn’t</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Storage:-The-most-problematic-asset-when-it-comes-to-memory">Storage: The most problematic asset when it comes to memory</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Solvers">Solvers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../split_optimization/split_optimization.html">Split Optimization</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#Run-time---divide-&amp;-conquer-and-LPs-vs.-MIPs">Run-time - divide &amp; conquer and LPs vs. MIPs</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Long-simulations---splitting-in-chunks">Long simulations - splitting in chunks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Making-the-MIP-an-LP">Making the MIP an LP</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#green-ppa-and-structured-downstream-contract">Green PPA and structured downstream contract</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#marginal-costs-in-portfolio-optimization">Marginal costs in portfolio optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#multi-commodity-optimization">Multi commodity optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#split-optimization-to-speed-up-large-problems">Split optimization (to speed up large problems)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#mixing-long-term-e-g-seasonal-and-short-term-storages-e-g-battery">Mixing long-term (e.g. seasonal) and short-term storages (e.g. battery)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#combined-heat-and-power">Combined Heat and Power</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#battery-optimization-against-an-order-book">Battery optimization against an order book</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#stochastic-linear-programs">Stochastic Linear Programs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#robust-optimization">Robust optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#parameter-handling">Parameter handling</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../eao.html">EAO package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ci.html">Continuous integration and testing</a></li>
 </ul>
 
         </div>
@@ -157,11 +143,10 @@
 </div>
 </div>
 </section>
-</section>
 <section id="Large-problems---focus-on-memory">
-<h1>Large problems - focus on memory<a class="headerlink" href="#Large-problems---focus-on-memory" title="Link to this heading"></a></h1>
+<h2>Large problems - focus on memory<a class="headerlink" href="#Large-problems---focus-on-memory" title="Link to this heading"></a></h2>
 <section id="Seemingly-%22large%22-problem,-that-actually-isn't">
-<h2>Seemingly “large” problem, that actually isn’t<a class="headerlink" href="#Seemingly-%22large%22-problem,-that-actually-isn't" title="Link to this heading"></a></h2>
+<h3>Seemingly “large” problem, that actually isn’t<a class="headerlink" href="#Seemingly-%22large%22-problem,-that-actually-isn't" title="Link to this heading"></a></h3>
 <p>We start with setting up a typical “large” problem:</p>
 <ul class="simple">
 <li><p>Let us optimize across one year - hourly resolution (for demo purpose - arguments also hold for longer periods)</p></li>
@@ -287,7 +272,7 @@ Is problem a MIP? False
 <p>… so: no MIP and pretty easy to solve. Let’s remember for later how to do the check</p>
 </section>
 <section id="Storage:-The-most-problematic-asset-when-it-comes-to-memory">
-<h2>Storage: The most problematic asset when it comes to memory<a class="headerlink" href="#Storage:-The-most-problematic-asset-when-it-comes-to-memory" title="Link to this heading"></a></h2>
+<h3>Storage: The most problematic asset when it comes to memory<a class="headerlink" href="#Storage:-The-most-problematic-asset-when-it-comes-to-memory" title="Link to this heading"></a></h3>
 <p>Let us add a storage to the portfolio. It’s just one asset more, but we will see that a storage requires much memory when the optimzation problem is set up</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
@@ -361,13 +346,13 @@ Peak memory usage:  5 MB
 <p>Long-term storage: An alternative for long-term storage such as seasonal storages for gas or large hydro storages: We can define different intrinsic frequencies for single assets. For a specific sample check out <a class="reference external" href="https://rivacon.github.io/EAO/samples/mixing_long_and_short_term/mixing_long_and_short_term.html">https://rivacon.github.io/EAO/samples/mixing_long_and_short_term/mixing_long_and_short_term.html</a></p>
 </section>
 <section id="Solvers">
-<h2>Solvers<a class="headerlink" href="#Solvers" title="Link to this heading"></a></h2>
+<h3>Solvers<a class="headerlink" href="#Solvers" title="Link to this heading"></a></h3>
 <p>For MIPs, solvers typically implement complex iterations using heuristics - and widely differ in efficiency. In EAO, for MIPs, we set the standard to the open source solver SCIP. For LPs we let CVXPY decide If you have a license for Gurobi or CPLEX, it may be worthwhile to switch. Simply set the parameter “solver = …” when calling the optimization (see samples below).</p>
 <p><strong>We are using CVXPY as interface to solvers</strong>. See <a class="reference external" href="https://www.cvxpy.org/tutorial/solvers/index.html">https://www.cvxpy.org/tutorial/solvers/index.html</a> for available solvers. You may need to install solvers to your environment.</p>
 </section>
 </section>
 <section id="Run-time---divide-&amp;-conquer-and-LPs-vs.-MIPs">
-<h1>Run-time - divide &amp; conquer and LPs vs. MIPs<a class="headerlink" href="#Run-time---divide-&-conquer-and-LPs-vs.-MIPs" title="Link to this heading"></a></h1>
+<h2>Run-time - divide &amp; conquer and LPs vs. MIPs<a class="headerlink" href="#Run-time---divide-&-conquer-and-LPs-vs.-MIPs" title="Link to this heading"></a></h2>
 <p>Let us now focus on run-time. While the size of a problem (roughly number of assets <span class="math notranslate nohighlight">\(\times\)</span> number of time steps, storage block size) determines the problem size, its complexity is not necessarily linked to it.</p>
 <p>A main lever for complexity is the question whether we’re dealing with a <strong>mixed integer problem (MIP) or a linear problem (LP)</strong>:</p>
 <ul class="simple">
@@ -376,7 +361,7 @@ Peak memory usage:  5 MB
 </ul>
 <p>Unfortunately there’s no easy way out and it turns out to be difficult knowing in advance, which problem is hard and which is not. In the coming sections we explore how to deal with complex problems.</p>
 <section id="Long-simulations---splitting-in-chunks">
-<h2>Long simulations - splitting in chunks<a class="headerlink" href="#Long-simulations---splitting-in-chunks" title="Link to this heading"></a></h2>
+<h3>Long simulations - splitting in chunks<a class="headerlink" href="#Long-simulations---splitting-in-chunks" title="Link to this heading"></a></h3>
 <p>Solving MIPs over long time frames is often not possible in one go (due to long run-time or memory usage). However, solving them in chunks of, say, weeks or days, is mostly doable. Particularly in power or gas setups, there is also no reason to believe that decisions early the year will influence decisions late in the year (e.g. starting a plant in January will hardly have an effect on whether the plant is running in December).</p>
 <p>Splitting a problem into chunks manually would be cumbersome. Therefore we introduce “split_optimization” in EAO. This will cut the problem into chunks of user-defined length (e.g. weeks) and set together results automatically.</p>
 <p>Attention in cases where we are using restrictions across a longer time frame - such as “minimum take”. In this case, split-optimization will also divide down this restriction. E.g. a minimum take of 12 GWh across the year will give rise to 12 chunks of 1 GWh minimum take per month. In those case consider manual break-down or going for an LP (see below).</p>
@@ -520,7 +505,7 @@ Total dispatch plant (with splitting): 216,206 MWh
 <p><strong>Recommendation:</strong> Use split optimization as far as possible for simulation across long time frames. Check your asset definitions and your analysis targets to guide you. Particularly where assets do not have long-range restrictions (such as minimum take or long-term storage), split optimization is a good choice.</p>
 </section>
 <section id="Making-the-MIP-an-LP">
-<h2>Making the MIP an LP<a class="headerlink" href="#Making-the-MIP-an-LP" title="Link to this heading"></a></h2>
+<h3>Making the MIP an LP<a class="headerlink" href="#Making-the-MIP-an-LP" title="Link to this heading"></a></h3>
 <p>A MIP is present if, for example, we have a binary decision such as whether to start oa plant that is tied to costs such as start-up costs. We utilize a boolean variables (0 = off, 1 = on) or (1 = is starting, 0 = is not starting).</p>
 <p>A drastic simplification is to allow all values [0,1], making the problem an LP. Sometimes cutting down drastically on run-time. The main use-case, though, is for testing purpose in cases where a MIP is not feasible or does not converge at all. For example, decision variables such as for start-up to a minimum load may lead to cases where a small demand cannot be fulfilled (ill formulated problem). In those cases, a relaxed problem may help to identify mistakes or workarounds.</p>
 <p>However, also for some use-cased, we believe this can be a valid approximation, particularly in long-term valuation.</p>
@@ -549,6 +534,7 @@ Total dispatch plant (softened problem using default solver): 310,438 MWh
 </div>
 <p>In our simple illustration, we see a limited impact run-time - yet in real-life problems differences may be much higher. The approximation appears somewhat ok, at least in terms of overall plant dispatch.</p>
 <p><strong>Recommendation:</strong> Use make_soft_problem with care. When a problem does not converge or when it is not feasible (it easily happens that restrictions cannot be met due to errors in the setup), start trying the soft version. When using for a productive purposes, do thorough tests. Start-up processes, for example, will not be modelled correctly.</p>
+</section>
 </section>
 </section>
 

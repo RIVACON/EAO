@@ -25,7 +25,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Marginal costs - basic concept and example" href="../marginal_costs/marginal_costs.html" />
-    <link rel="prev" title="Large problems: Recipes and EAO strategy" href="../large_problems/large_problems.html" /> 
+    <link rel="prev" title="Mixing long-term and short-term optimization targets" href="../mixing_long_and_short_term/mixing_long_and_short_term.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -51,44 +51,27 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="../../samples.html">Samples</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#simple-start-optimizing-power-consumption-with-battery-pv">Simple start: Optimizing power consumption with battery &amp; PV</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#illustration-small-power-and-heat-network-in-german">Illustration: Small power and heat network (in German)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#handling-large-problems">Handling large problems</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#green-ppa-and-structured-downstream-contract">Green PPA and structured downstream contract</a><ul class="current">
-<li class="toctree-l3 current"><a class="current reference internal" href="#">Optimally supplying a minimum share of green energy</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Some-prerequisites">Some prerequisites</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Basic-definitions">Basic definitions</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Timegrid">Timegrid</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#getting-started">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#assets-and-portfolios">Assets and portfolios</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#contracts-and-markets">Contracts and markets</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Optimally supplying a minimum share of green energy</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#Some-prerequisites">Some prerequisites</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Define-the-portfolio">Define the portfolio</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Optimize">Optimize</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Interpret-the-results">Interpret the results</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#Define-the-portfolio">Define the portfolio</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#The-nodes-as-the-starting-point">The nodes as the starting point</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#The-downstream-contract">The downstream contract</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Green-energy-supply-PPAs:-PV-and-wind-with-a-given-generation-profile">Green energy supply PPAs: PV and wind with a given generation profile</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Add-storage-to-be-able-to-maximize-green-supply">Add storage to be able to maximize green supply</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#The-market">The market</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Putting-everything-together">Putting everything together</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../marginal_costs/marginal_costs.html">Marginal costs - basic concept and example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../order_book/order_book_battery.html">Discrete supply decisions - example battery in continuous intraday markets</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#Optimize">Optimize</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Interpret-the-results">Interpret the results</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Detailed-results">Detailed results</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#marginal-costs-in-portfolio-optimization">Marginal costs in portfolio optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#multi-commodity-optimization">Multi commodity optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#split-optimization-to-speed-up-large-problems">Split optimization (to speed up large problems)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#mixing-long-term-e-g-seasonal-and-short-term-storages-e-g-battery">Mixing long-term (e.g. seasonal) and short-term storages (e.g. battery)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#combined-heat-and-power">Combined Heat and Power</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#battery-optimization-against-an-order-book">Battery optimization against an order book</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#stochastic-linear-programs">Stochastic Linear Programs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#robust-optimization">Robust optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#parameter-handling">Parameter handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#reserve-marketing">Reserve marketing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#uncertainty">Uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#large-problems">Large problems</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../eao.html">EAO package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ci.html">Continuous integration and testing</a></li>
 </ul>
 
         </div>
@@ -119,11 +102,10 @@
   <section id="Optimally-supplying-a-minimum-share-of-green-energy">
 <h1>Optimally supplying a minimum share of green energy<a class="headerlink" href="#Optimally-supplying-a-minimum-share-of-green-energy" title="Link to this heading"></a></h1>
 <p>In this sample, we define a more realistic example from the power sector: We define a complex sales contract, with an hourly load profile and the obligation to provide at least 80% of the power from green sources. In the portfolio we link it to a wind and a PV PPA along with a battery that allows us to flatten out green production to be able to meet the target share of green energy.</p>
-</section>
 <section id="Some-prerequisites">
-<h1>Some prerequisites<a class="headerlink" href="#Some-prerequisites" title="Link to this heading"></a></h1>
+<h2>Some prerequisites<a class="headerlink" href="#Some-prerequisites" title="Link to this heading"></a></h2>
 <section id="Basic-definitions">
-<h2>Basic definitions<a class="headerlink" href="#Basic-definitions" title="Link to this heading"></a></h2>
+<h3>Basic definitions<a class="headerlink" href="#Basic-definitions" title="Link to this heading"></a></h3>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -140,7 +122,7 @@
 </div>
 </section>
 <section id="Timegrid">
-<h2>Timegrid<a class="headerlink" href="#Timegrid" title="Link to this heading"></a></h2>
+<h3>Timegrid<a class="headerlink" href="#Timegrid" title="Link to this heading"></a></h3>
 <p>The timegrid defines start and end of the optimization, including discretization and conversion unit from flow (i.e. capacity, here MW) and volume (here MWh)</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
@@ -155,9 +137,9 @@
 </section>
 </section>
 <section id="Define-the-portfolio">
-<h1>Define the portfolio<a class="headerlink" href="#Define-the-portfolio" title="Link to this heading"></a></h1>
+<h2>Define the portfolio<a class="headerlink" href="#Define-the-portfolio" title="Link to this heading"></a></h2>
 <section id="The-nodes-as-the-starting-point">
-<h2>The nodes as the starting point<a class="headerlink" href="#The-nodes-as-the-starting-point" title="Link to this heading"></a></h2>
+<h3>The nodes as the starting point<a class="headerlink" href="#The-nodes-as-the-starting-point" title="Link to this heading"></a></h3>
 <p>A node reflects a virtual trading point that all assets are connected to. In case of a setup with transport limitations, several nodes may be used. A node always comes with a commodity that is traded at it. Here it’s power. Note that commodity and unit serve for documentation only.</p>
 <p>In order to clearly separate “green power” from “grey power” we define two nodes</p>
 <div class="nbinput nblast docutils container">
@@ -171,7 +153,7 @@
 </div>
 </section>
 <section id="The-downstream-contract">
-<h2>The downstream contract<a class="headerlink" href="#The-downstream-contract" title="Link to this heading"></a></h2>
+<h3>The downstream contract<a class="headerlink" href="#The-downstream-contract" title="Link to this heading"></a></h3>
 <p>Assume we have a contract, where we are obliged to</p>
 <ol class="arabic simple">
 <li><p>deliver a given load profile</p></li>
@@ -188,7 +170,7 @@
 </div>
 </div>
 <section id="Starting-with-the-load">
-<h3>Starting with the load<a class="headerlink" href="#Starting-with-the-load" title="Link to this heading"></a></h3>
+<h4>Starting with the load<a class="headerlink" href="#Starting-with-the-load" title="Link to this heading"></a></h4>
 <p>The asset is located in it’s own node to ensure delivery is channeled separate from green and grey sources Attention: As the consumer draws power, the load must have negative sign in the contract</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
@@ -207,7 +189,7 @@
 </div>
 </section>
 <section id="Green-restriction">
-<h3>Green restriction<a class="headerlink" href="#Green-restriction" title="Link to this heading"></a></h3>
+<h4>Green restriction<a class="headerlink" href="#Green-restriction" title="Link to this heading"></a></h4>
 <p>To link green and grey sources to their delivery counterparts, we define transport assets. The green link implements a “minimum take”, i.e. a minimum volume over the optimization time</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
@@ -221,7 +203,7 @@
 </div>
 </section>
 <section id="Create-contract-object">
-<h3>Create contract object<a class="headerlink" href="#Create-contract-object" title="Link to this heading"></a></h3>
+<h4>Create contract object<a class="headerlink" href="#Create-contract-object" title="Link to this heading"></a></h4>
 <p>To wrap things up, we pack all assets together in a portfolio that defines our downstream contract. This in turn is used to define the new structured asset that connects to the outside world via the sourcing nodes</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
@@ -251,7 +233,7 @@
 </section>
 </section>
 <section id="Green-energy-supply-PPAs:-PV-and-wind-with-a-given-generation-profile">
-<h2>Green energy supply PPAs: PV and wind with a given generation profile<a class="headerlink" href="#Green-energy-supply-PPAs:-PV-and-wind-with-a-given-generation-profile" title="Link to this heading"></a></h2>
+<h3>Green energy supply PPAs: PV and wind with a given generation profile<a class="headerlink" href="#Green-energy-supply-PPAs:-PV-and-wind-with-a-given-generation-profile" title="Link to this heading"></a></h3>
 <p>We are using a “contract” as the asset type. This gives us the opportunity to define a detailed minimum and maximum capacity that reflects available generation according to how wind blows and sun shines. We assume those assets are PPAs. Note that the minimum capacity is the same as max. We assume we have the obligation to take off all production at the fix price. They are attached to the “green node”</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
@@ -277,7 +259,7 @@
 </div>
 </section>
 <section id="Add-storage-to-be-able-to-maximize-green-supply">
-<h2>Add storage to be able to maximize green supply<a class="headerlink" href="#Add-storage-to-be-able-to-maximize-green-supply" title="Link to this heading"></a></h2>
+<h3>Add storage to be able to maximize green supply<a class="headerlink" href="#Add-storage-to-be-able-to-maximize-green-supply" title="Link to this heading"></a></h3>
 <p>Green sources are not always available. The storage enables us to flatten green production to match the load The storage is placed at the node “green_sources” so that we ensure there is no mixture of green and grey power. A storage comes with a defined capacity in and out (MW) and storage volume (MWh). Furthermore we define efficiency, costs, etc</p>
 <p>Note that in order to take out computational complexity we define a daily block size. This has the effect that the battery is optimized per day only, going back to start/end fill level each day.</p>
 <div class="nbinput nblast docutils container">
@@ -290,7 +272,7 @@
 </div>
 </section>
 <section id="The-market">
-<h2>The market<a class="headerlink" href="#The-market" title="Link to this heading"></a></h2>
+<h3>The market<a class="headerlink" href="#The-market" title="Link to this heading"></a></h3>
 <p>We may buy and sell energy from/to the spot market at given spot prices. The market is modeled in a simplistic way here, assuming high market depth. If required, more complexity may be added. Note it’s attached to the “grey node”. We also add an external market for surplus green power (sales only)</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[11]:
@@ -305,7 +287,7 @@
 </div>
 </section>
 <section id="Putting-everything-together">
-<h2>Putting everything together<a class="headerlink" href="#Putting-everything-together" title="Link to this heading"></a></h2>
+<h3>Putting everything together<a class="headerlink" href="#Putting-everything-together" title="Link to this heading"></a></h3>
 <p>Add all assets to the portfolio and optimize</p>
 <ol class="arabic simple">
 <li><p>As a portfolio with separate assets. This is the complete structure</p></li>
@@ -334,7 +316,7 @@
 </section>
 </section>
 <section id="Optimize">
-<h1>Optimize<a class="headerlink" href="#Optimize" title="Link to this heading"></a></h1>
+<h2>Optimize<a class="headerlink" href="#Optimize" title="Link to this heading"></a></h2>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[13]:
 </pre></div>
@@ -355,7 +337,7 @@
 </div>
 </section>
 <section id="Interpret-the-results">
-<h1>Interpret the results<a class="headerlink" href="#Interpret-the-results" title="Link to this heading"></a></h1>
+<h2>Interpret the results<a class="headerlink" href="#Interpret-the-results" title="Link to this heading"></a></h2>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[14]:
 </pre></div>
@@ -385,7 +367,7 @@ value      57946.389765
 </pre></div></div>
 </div>
 <section id="Detailed-results">
-<h2>Detailed results<a class="headerlink" href="#Detailed-results" title="Link to this heading"></a></h2>
+<h3>Detailed results<a class="headerlink" href="#Detailed-results" title="Link to this heading"></a></h3>
 <p>Plotting and saving results to file for further inspection</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[16]:
@@ -574,6 +556,7 @@ value      57946.389765
 <img alt="../../_images/samples_green_ppa_sample_green_ppa_35_0.png" src="../../_images/samples_green_ppa_sample_green_ppa_35_0.png" />
 </div>
 </div>
+</section>
 </section>
 </section>
 

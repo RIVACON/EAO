@@ -24,7 +24,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Einfaches Beispiel “Strom und Wärme”" href="../power_and_heat/power_and_heat_sample.html" />
+    <link rel="next" title="Parameter management" href="../parameter_management/parameter_management.html" />
     <link rel="prev" title="Samples" href="../../samples.html" /> 
 </head>
 
@@ -51,7 +51,7 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="../../samples.html">Samples</a><ul class="current">
-<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#simple-start-optimizing-power-consumption-with-battery-pv">Simple start: Optimizing power consumption with battery &amp; PV</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#getting-started">Getting started</a><ul class="current">
 <li class="toctree-l3 current"><a class="current reference internal" href="#">EAO - easy and straight forward optimization of energy setups</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#Import-required-packages">Import required packages</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#Load-data-&amp;-make-assumptions">Load data &amp; make assumptions</a></li>
@@ -61,23 +61,18 @@
 <li class="toctree-l4"><a class="reference internal" href="#Putting-everything-together">Putting everything together</a></li>
 </ul>
 </li>
+<li class="toctree-l3"><a class="reference internal" href="../parameter_management/parameter_management.html">Parameter management</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#illustration-small-power-and-heat-network-in-german">Illustration: Small power and heat network (in German)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#handling-large-problems">Handling large problems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#green-ppa-and-structured-downstream-contract">Green PPA and structured downstream contract</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#marginal-costs-in-portfolio-optimization">Marginal costs in portfolio optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#multi-commodity-optimization">Multi commodity optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#split-optimization-to-speed-up-large-problems">Split optimization (to speed up large problems)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#mixing-long-term-e-g-seasonal-and-short-term-storages-e-g-battery">Mixing long-term (e.g. seasonal) and short-term storages (e.g. battery)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#combined-heat-and-power">Combined Heat and Power</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#battery-optimization-against-an-order-book">Battery optimization against an order book</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#stochastic-linear-programs">Stochastic Linear Programs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#robust-optimization">Robust optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#parameter-handling">Parameter handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#assets-and-portfolios">Assets and portfolios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#contracts-and-markets">Contracts and markets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#reserve-marketing">Reserve marketing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#uncertainty">Uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#large-problems">Large problems</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../eao.html">EAO package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ci.html">Continuous integration and testing</a></li>
 </ul>
 
         </div>
@@ -125,7 +120,7 @@
 <h2>Load data &amp; make assumptions<a class="headerlink" href="#Load-data-&-make-assumptions" title="Link to this heading"></a></h2>
 <p>In this case we load a year of hourly power market data for Germany. Downloaded from smard.de (Bundesnetzagentur | SMARD.de); 01/11/2023 - 01/11/2024. We will use day ahead prices as well as PV production profiles. In addition we will use a standard load profile of German commercial consumers.</p>
 <p>We make some basic assumptions on grid fees for commercial consumers (actual example for 2025 in the medium voltage grid) and define the characteristics on site: yearly consumption, own PV and battery.</p>
-<div class="nbinput nblast docutils container">
+<div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
 </pre></div>
 </div>
@@ -146,6 +141,16 @@
 <span class="n">battery_data</span><span class="p">[</span><span class="s1">'eff'</span><span class="p">]</span>  <span class="o">=</span> <span class="mf">0.9</span> <span class="c1"># 90% cycle efficiency</span>
 </pre></div>
 </div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_3195/3638327798.py:2: Pandas4Warning: The inplace keyword in DataFrame.set_index is deprecated and will be removed in a future version (PDEP-8).
+See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#deprecation-inplace for more details.
+  data.set_index(&#39;Date&#39;, inplace=True)
+</pre></div></div>
 </div>
 <p>For the actual optimization we need to do some settings: Defining the time grid for optimization and defining which data to use in our assets.</p>
 <div class="nbinput nblast docutils container">

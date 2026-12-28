@@ -24,8 +24,8 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Split Optimization" href="../split_optimization/split_optimization.html" />
-    <link rel="prev" title="Marginal costs - basic concept and example" href="../marginal_costs/marginal_costs.html" /> 
+    <link rel="next" title="Mixing long-term and short-term optimization targets" href="../mixing_long_and_short_term/mixing_long_and_short_term.html" />
+    <link rel="prev" title="Einfaches Beispiel “Strom und Wärme”" href="../power_and_heat/power_and_heat_sample.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -51,36 +51,28 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="../../samples.html">Samples</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#simple-start-optimizing-power-consumption-with-battery-pv">Simple start: Optimizing power consumption with battery &amp; PV</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#illustration-small-power-and-heat-network-in-german">Illustration: Small power and heat network (in German)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#handling-large-problems">Handling large problems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#green-ppa-and-structured-downstream-contract">Green PPA and structured downstream contract</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#marginal-costs-in-portfolio-optimization">Marginal costs in portfolio optimization</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#multi-commodity-optimization">Multi commodity optimization</a><ul class="current">
-<li class="toctree-l3 current"><a class="current reference internal" href="#">Cross commodity portfolios</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Some-prerequisites">Some prerequisites</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Basics">Basics</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Define-the-nodes-for-heat-and-power">Define the nodes for heat and power</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#The-overall-portfolio">The overall portfolio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#getting-started">Getting started</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#assets-and-portfolios">Assets and portfolios</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../combined_heat_power/chp_sample.html">Combined Heat and Power</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../combined_heat_power/linkedAsset_sample.html">Linking Assets - a very simple example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../power_and_heat/power_and_heat_sample.html">Einfaches Beispiel “Strom und Wärme”</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Cross commodity portfolios</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#Some-prerequisites">Some prerequisites</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Perform-the-optimization">Perform the optimization</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Create-charts-and-interpret-the-results">Create charts and interpret the results</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#Perform-the-optimization">Perform the optimization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Create-charts-and-interpret-the-results">Create charts and interpret the results</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Interpretation">Interpretation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../mixing_long_and_short_term/mixing_long_and_short_term.html">Mixing long-term and short-term optimization targets</a></li>
 </ul>
 </li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#split-optimization-to-speed-up-large-problems">Split optimization (to speed up large problems)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#mixing-long-term-e-g-seasonal-and-short-term-storages-e-g-battery">Mixing long-term (e.g. seasonal) and short-term storages (e.g. battery)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#combined-heat-and-power">Combined Heat and Power</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#battery-optimization-against-an-order-book">Battery optimization against an order book</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#stochastic-linear-programs">Stochastic Linear Programs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#robust-optimization">Robust optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#parameter-handling">Parameter handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#contracts-and-markets">Contracts and markets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#reserve-marketing">Reserve marketing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#uncertainty">Uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#large-problems">Large problems</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../eao.html">EAO package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ci.html">Continuous integration and testing</a></li>
 </ul>
 
         </div>
@@ -112,11 +104,10 @@
 <h1>Cross commodity portfolios<a class="headerlink" href="#Cross-commodity-portfolios" title="Link to this heading"></a></h1>
 <p>In this sample we illustrate how to define a portfolio that optimizes across different commodities. Here we take the example of heat and power, where a combined heat and power asset produces heat and power at the same time.</p>
 <p>A (local) heat demand is fixed and power can be marketed in the power market. An additional power-to-heat asset enables us to convert power to heat</p>
-</section>
 <section id="Some-prerequisites">
-<h1>Some prerequisites<a class="headerlink" href="#Some-prerequisites" title="Link to this heading"></a></h1>
+<h2>Some prerequisites<a class="headerlink" href="#Some-prerequisites" title="Link to this heading"></a></h2>
 <section id="Basics">
-<h2>Basics<a class="headerlink" href="#Basics" title="Link to this heading"></a></h2>
+<h3>Basics<a class="headerlink" href="#Basics" title="Link to this heading"></a></h3>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -131,7 +122,7 @@
 </div>
 </section>
 <section id="Define-the-nodes-for-heat-and-power">
-<h2>Define the nodes for heat and power<a class="headerlink" href="#Define-the-nodes-for-heat-and-power" title="Link to this heading"></a></h2>
+<h3>Define the nodes for heat and power<a class="headerlink" href="#Define-the-nodes-for-heat-and-power" title="Link to this heading"></a></h3>
 <ol class="arabic simple">
 <li><p>Nodes. In this example, we need to define a node for power and node for heat, since a node may only be used for one commodity. Accordingly we set different physical units for the nodes</p></li>
 </ol>
@@ -191,7 +182,7 @@
 <p>Note that the power-to-heat converter as well as the CHP plant live on both, heat and power, nodes. In our definition of the CHP, one dispatch unit translates to 0.8 MWh(el) and 2.2 MWh(th). If the CHP burns gas, we could easily add gas as the third commodity to link all markets.</p>
 </section>
 <section id="The-overall-portfolio">
-<h2>The overall portfolio<a class="headerlink" href="#The-overall-portfolio" title="Link to this heading"></a></h2>
+<h3>The overall portfolio<a class="headerlink" href="#The-overall-portfolio" title="Link to this heading"></a></h3>
 <p>The below network chart shows the setup of the portfolio. Note how our assets link both markets / commodities</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
@@ -211,7 +202,7 @@
 </section>
 </section>
 <section id="Perform-the-optimization">
-<h1>Perform the optimization<a class="headerlink" href="#Perform-the-optimization" title="Link to this heading"></a></h1>
+<h2>Perform the optimization<a class="headerlink" href="#Perform-the-optimization" title="Link to this heading"></a></h2>
 <p>Let’s load some illustrative power price data and perform the optimization</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
@@ -228,7 +219,7 @@
 </div>
 </section>
 <section id="Create-charts-and-interpret-the-results">
-<h1>Create charts and interpret the results<a class="headerlink" href="#Create-charts-and-interpret-the-results" title="Link to this heading"></a></h1>
+<h2>Create charts and interpret the results<a class="headerlink" href="#Create-charts-and-interpret-the-results" title="Link to this heading"></a></h2>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
 </pre></div>
@@ -260,8 +251,9 @@
 </div>
 </div>
 <section id="Interpretation">
-<h2>Interpretation<a class="headerlink" href="#Interpretation" title="Link to this heading"></a></h2>
+<h3>Interpretation<a class="headerlink" href="#Interpretation" title="Link to this heading"></a></h3>
 <p>Heat demand must be met in all times. Depending on prices, either CHP or power-2-heat will be utilized to meet heat demand. The heat storage is utilized to arbitrage between the best hours (mainly with regards to prices on the power market)</p>
+</section>
 </section>
 </section>
 

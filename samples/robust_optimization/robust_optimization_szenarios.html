@@ -24,7 +24,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Parameter management" href="../parameter_management/parameter_management.html" />
+    <link rel="next" title="Large problems: Recipes and EAO strategy" href="../large_problems/large_problems.html" />
     <link rel="prev" title="Stochastic linear program (SLP) to take into account uncertainty" href="../stochastic_optimization/slp_sample.html" /> 
 </head>
 
@@ -51,40 +51,26 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="../../samples.html">Samples</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#simple-start-optimizing-power-consumption-with-battery-pv">Simple start: Optimizing power consumption with battery &amp; PV</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#illustration-small-power-and-heat-network-in-german">Illustration: Small power and heat network (in German)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#handling-large-problems">Handling large problems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#green-ppa-and-structured-downstream-contract">Green PPA and structured downstream contract</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#marginal-costs-in-portfolio-optimization">Marginal costs in portfolio optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#multi-commodity-optimization">Multi commodity optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#split-optimization-to-speed-up-large-problems">Split optimization (to speed up large problems)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#mixing-long-term-e-g-seasonal-and-short-term-storages-e-g-battery">Mixing long-term (e.g. seasonal) and short-term storages (e.g. battery)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#combined-heat-and-power">Combined Heat and Power</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#battery-optimization-against-an-order-book">Battery optimization against an order book</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#stochastic-linear-programs">Stochastic Linear Programs</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#robust-optimization">Robust optimization</a><ul class="current">
-<li class="toctree-l3 current"><a class="current reference internal" href="#">Robust optimization - example with szenario analysis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Some-prerequisites">Some prerequisites</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Load-data-from-JSON">Load data from JSON</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#Define-price-samples">Define price samples</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Running-the-optimization">Running the optimization</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#(1)-deterministic-optimization-on-the-mean-price">(1) deterministic optimization on the mean price</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#(2)-robust-optimization-on-the-whole-set-of-prices">(2) robust optimization on the whole set of prices</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#Analysis">Analysis</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Portfolio-value">Portfolio value</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Detailed-view">Detailed view</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#getting-started">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#assets-and-portfolios">Assets and portfolios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#contracts-and-markets">Contracts and markets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#reserve-marketing">Reserve marketing</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#uncertainty">Uncertainty</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../stochastic_optimization/slp_sample.html">Stochastic linear program (SLP) to take into account uncertainty</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Robust optimization - example with szenario analysis</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#Some-prerequisites">Some prerequisites</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Define-price-samples">Define price samples</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Running-the-optimization">Running the optimization</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Analysis">Analysis</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#parameter-handling">Parameter handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#large-problems">Large problems</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../eao.html">EAO package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ci.html">Continuous integration and testing</a></li>
 </ul>
 
         </div>
@@ -117,9 +103,8 @@
 <p>In the standard case, the optimization takes all information (such as prices) for granted and finds the optimum that maximizes the DCF. In reality, particularly prices are uncertain. One way to take into account uncertainty is to minimize risk and maximize the minimum portfolio performance.</p>
 <p>In this sample we demonstrate robust optimization for a simple portfolio with a storage as the main asset – where we have a small set of different szenarios. Those szenarios do not necessarily come from a distribution, they would more likely reflect distinct szenarios of a future development (e.g. a regulation is put in place vs. is not put in place).</p>
 <p>Note: This optimization approach assumes the asset cannot be re-optimized e.g. once new information during the time frame optimized is available.</p>
-</section>
 <section id="Some-prerequisites">
-<h1>Some prerequisites<a class="headerlink" href="#Some-prerequisites" title="Link to this heading"></a></h1>
+<h2>Some prerequisites<a class="headerlink" href="#Some-prerequisites" title="Link to this heading"></a></h2>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
 </pre></div>
@@ -134,7 +119,7 @@
 </div>
 </div>
 <section id="Load-data-from-JSON">
-<h2>Load data from JSON<a class="headerlink" href="#Load-data-from-JSON" title="Link to this heading"></a></h2>
+<h3>Load data from JSON<a class="headerlink" href="#Load-data-from-JSON" title="Link to this heading"></a></h3>
 <p>For simplicity we use a predefined (simple) portfolio. Note that eao provides a simple (de-)serialization from and to JSON files. This allows you to define and store simgle assets or portfolios</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[13]:
@@ -160,7 +145,7 @@
 </section>
 </section>
 <section id="Define-price-samples">
-<h1>Define price samples<a class="headerlink" href="#Define-price-samples" title="Link to this heading"></a></h1>
+<h2>Define price samples<a class="headerlink" href="#Define-price-samples" title="Link to this heading"></a></h2>
 <p>Each contract comes with its own price. In this example we keep two price series fixed (for fix price sales contracts) and sample the floating price (sourcing). Note that the storage is the main element that requires robust optimization. In a deterministic case, it is steered hard to a specific price vector. In the robust case it takes into account prices are uncertain.</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[14]:
@@ -189,9 +174,9 @@
 </div>
 </section>
 <section id="Running-the-optimization">
-<h1>Running the optimization<a class="headerlink" href="#Running-the-optimization" title="Link to this heading"></a></h1>
+<h2>Running the optimization<a class="headerlink" href="#Running-the-optimization" title="Link to this heading"></a></h2>
 <section id="(1)-deterministic-optimization-on-the-mean-price">
-<h2>(1) deterministic optimization on the mean price<a class="headerlink" href="#(1)-deterministic-optimization-on-the-mean-price" title="Link to this heading"></a></h2>
+<h3>(1) deterministic optimization on the mean price<a class="headerlink" href="#(1)-deterministic-optimization-on-the-mean-price" title="Link to this heading"></a></h3>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[15]:
 </pre></div>
@@ -203,7 +188,7 @@
 </div>
 </section>
 <section id="(2)-robust-optimization-on-the-whole-set-of-prices">
-<h2>(2) robust optimization on the whole set of prices<a class="headerlink" href="#(2)-robust-optimization-on-the-whole-set-of-prices" title="Link to this heading"></a></h2>
+<h3>(2) robust optimization on the whole set of prices<a class="headerlink" href="#(2)-robust-optimization-on-the-whole-set-of-prices" title="Link to this heading"></a></h3>
 <p>In the implementation we re-use the optimization problem with all its restrictions and add the samples. For this purpose, the price samples need to be translated to specific cost arrays for each asset in the portfolio.</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[16]:
@@ -217,9 +202,9 @@
 </section>
 </section>
 <section id="Analysis">
-<h1>Analysis<a class="headerlink" href="#Analysis" title="Link to this heading"></a></h1>
+<h2>Analysis<a class="headerlink" href="#Analysis" title="Link to this heading"></a></h2>
 <section id="Portfolio-value">
-<h2>Portfolio value<a class="headerlink" href="#Portfolio-value" title="Link to this heading"></a></h2>
+<h3>Portfolio value<a class="headerlink" href="#Portfolio-value" title="Link to this heading"></a></h3>
 <p>Looking at the plain portfolio value, it is not surprising, that the robust optimization achieves less value on the mean price, than the optimization that is optimized directly on the mean</p>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[17]:
@@ -300,7 +285,7 @@ Minimum portfolio value on original samples:
 </div>
 </section>
 <section id="Detailed-view">
-<h2>Detailed view<a class="headerlink" href="#Detailed-view" title="Link to this heading"></a></h2>
+<h3>Detailed view<a class="headerlink" href="#Detailed-view" title="Link to this heading"></a></h3>
 <p>Let us look at prices and the dispatch</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[20]:
@@ -343,6 +328,7 @@ Minimum portfolio value on original samples:
 </div>
 </div>
 <p>This illustrates the approach (being a very simple example): The dispatch optimized against the mean exploits ups and downs in the mean of prices. However, due to the design of the szenarios, this optimum may prove a very bad fit for some szenarios. The robust optimization maximizes against all single szenarios jointly using a MaxiMin target.</p>
+</section>
 </section>
 </section>
 

@@ -4,7 +4,7 @@
    "cell_type": "markdown",
    "metadata": {},
    "source": [
-    "## Large problems: Recipes and EAO strategy"
+    "# Large problems: Recipes and EAO strategy"
    ]
   },
   {
@@ -24,7 +24,7 @@
    "cell_type": "markdown",
    "metadata": {},
    "source": [
-    "#### Basics - setting things up"
+    "## Basics - setting things up"
    ]
   },
   {
@@ -77,7 +77,7 @@
    "cell_type": "markdown",
    "metadata": {},
    "source": [
-    "#### Seemingly \"large\" problem, that actually isn't"
+    "### Seemingly \"large\" problem, that actually isn't"
    ]
   },
   {
@@ -246,7 +246,7 @@
    "cell_type": "markdown",
    "metadata": {},
    "source": [
-    "#### Storage: The most problematic asset when it comes to memory"
+    "### Storage: The most problematic asset when it comes to memory"
    ]
   },
   {
@@ -351,7 +351,7 @@
    "cell_type": "markdown",
    "metadata": {},
    "source": [
-    "#### Solvers\n",
+    "### Solvers\n",
     "\n",
     "For MIPs, solvers typically implement complex iterations using heuristics - and widely differ in efficiency. In EAO, for MIPs, we set the standard to the open source solver SCIP. For LPs we let CVXPY decide If you have a license for Gurobi or CPLEX, it may be worthwhile to switch. Simply set the parameter \"solver = ...\" when calling the optimization (see samples below).\n",
     "\n",
@@ -382,7 +382,7 @@
    "cell_type": "markdown",
    "metadata": {},
    "source": [
-    "#### Long simulations - splitting in chunks"
+    "### Long simulations - splitting in chunks"
    ]
   },
   {
@@ -572,7 +572,7 @@
    "cell_type": "markdown",
    "metadata": {},
    "source": [
-    "#### Making the MIP an LP"
+    "### Making the MIP an LP"
    ]
   },
   {
@@ -624,7 +624,7 @@
    "cell_type": "markdown",
    "metadata": {},
    "source": [
-    "#### "
+    ""
    ]
   }
  ],

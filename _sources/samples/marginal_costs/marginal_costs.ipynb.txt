@@ -4,7 +4,7 @@
    "cell_type": "markdown",
    "metadata": {},
    "source": [
-    "## Marginal costs - basic concept and example\n",
+    "# Marginal costs - basic concept and example\n",
     "In this sample, we illustrate the concept of marginal costs. We use a very simple portfolio of generation assets that are used to cover a given load. The marginal costs of the portfolio indicate at which prices it would be valuable to buy or sell electricity into / out of the portfolio.\n",
     "\n",
     "While the example portfolio is simple, the concept is valid for any other case of more complex portfolio or asset"

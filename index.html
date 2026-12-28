@@ -48,6 +48,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="samples.html">Samples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="eao.html">EAO package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ci.html">Continuous integration and testing</a></li>
 </ul>
 
         </div>
@@ -83,6 +84,7 @@ as well as stochastic linear programming. It provides an implementation of</p>
 <li><p>standard assets such as contracts, transport and storages</p></li>
 <li><p>addition of new asset types</p></li>
 <li><p>their combination to complex portfolios using network structures</p></li>
+<li><p>reserve marketing (FCR, SRL) alongside energy</p></li>
 <li><p>(de-) serialization to JSON</p></li>
 <li><p>basic input &amp; output functionality</p></li>
 </ul>
@@ -92,174 +94,89 @@ generation, green power supply and PPAs and sector coupling in ad-hoc analysis, 
 <a class="reference external" href="https://github.com/RIVACON/EAO">GitHub repository</a></p>
 <p>And an extensive technical report here:
 <a class="reference external" href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3842822">Report</a></p>
-<p>We are using CVXPY as an interface to LP / MIP solvers. See <a class="reference external" href="https://github.com/cvxpy/cvxpy">CVXPY on GitHub</a>. You can find details on supported solvers here: <a class="reference external" href="https://www.cvxpy.org/tutorial/solvers">CVXPY solvers</a>. The list includes open sources solvers such as HighS and SCIP as well as commercial solvers such as Gurobi or CLPEX.</p>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>eaopack
+</pre></div>
+</div>
+</section>
+<section id="core-concepts">
+<h2>Core concepts<a class="headerlink" href="#core-concepts" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Node</strong>: a point in the network where one commodity balances.</p></li>
+<li><p><strong>Asset</strong>: anything that takes from or delivers to nodes, such as a contract, storage, plant or transport.</p></li>
+<li><p><strong>Portfolio</strong>: a set of assets connected through their nodes.</p></li>
+<li><p><strong>Timegrid</strong>: the time steps of the optimization.</p></li>
+<li><p><strong>Prices</strong>: a dictionary of time series that assets refer to by key.</p></li>
+</ul>
+</section>
+<section id="quick-start">
+<h2>Quick start<a class="headerlink" href="#quick-start" title="Link to this heading"></a></h2>
+<p>A battery trading against a market over one day:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">eaopack</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">eao</span>
+
+<span class="n">node</span> <span class="o">=</span> <span class="n">eao</span><span class="o">.</span><span class="n">assets</span><span class="o">.</span><span class="n">Node</span><span class="p">(</span><span class="s2">"power"</span><span class="p">)</span>
+<span class="n">battery</span> <span class="o">=</span> <span class="n">eao</span><span class="o">.</span><span class="n">assets</span><span class="o">.</span><span class="n">Storage</span><span class="p">(</span><span class="s2">"battery"</span><span class="p">,</span> <span class="n">node</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">cap_in</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">cap_out</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+                             <span class="n">eff_in</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">start_level</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">end_level</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">market</span> <span class="o">=</span> <span class="n">eao</span><span class="o">.</span><span class="n">assets</span><span class="o">.</span><span class="n">SimpleContract</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"market"</span><span class="p">,</span> <span class="n">nodes</span><span class="o">=</span><span class="n">node</span><span class="p">,</span> <span class="n">price</span><span class="o">=</span><span class="s2">"price"</span><span class="p">,</span>
+                                   <span class="n">min_cap</span><span class="o">=-</span><span class="mi">10</span><span class="p">,</span> <span class="n">max_cap</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">portfolio</span> <span class="o">=</span> <span class="n">eao</span><span class="o">.</span><span class="n">portfolio</span><span class="o">.</span><span class="n">Portfolio</span><span class="p">([</span><span class="n">battery</span><span class="p">,</span> <span class="n">market</span><span class="p">])</span>
+
+<span class="n">timegrid</span> <span class="o">=</span> <span class="n">eao</span><span class="o">.</span><span class="n">assets</span><span class="o">.</span><span class="n">Timegrid</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2027</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2027</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">freq</span><span class="o">=</span><span class="s2">"h"</span><span class="p">)</span>
+<span class="n">prices</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"price"</span><span class="p">:</span> <span class="mi">50</span> <span class="o">+</span> <span class="mi">20</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">timegrid</span><span class="o">.</span><span class="n">T</span><span class="p">))}</span>
+
+<span class="n">problem</span> <span class="o">=</span> <span class="n">portfolio</span><span class="o">.</span><span class="n">setup_optim_problem</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">timegrid</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">problem</span><span class="o">.</span><span class="n">optimize</span><span class="p">()</span>
+<span class="n">output</span> <span class="o">=</span> <span class="n">eao</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">extract_output</span><span class="p">(</span><span class="n">portfolio</span><span class="p">,</span> <span class="n">problem</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">prices</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">output</span><span class="p">[</span><span class="s2">"dispatch"</span><span class="p">])</span>
+</pre></div>
+</div>
+</section>
+<section id="solvers">
+<h2>Solvers<a class="headerlink" href="#solvers" title="Link to this heading"></a></h2>
+<p>We are using CVXPY as an interface to LP / MIP solvers. See <a class="reference external" href="https://github.com/cvxpy/cvxpy">CVXPY on GitHub</a>. You can find details on supported solvers here: <a class="reference external" href="https://www.cvxpy.org/tutorial/solvers">CVXPY solvers</a>. The list includes open source solvers such as HighS and SCIP as well as commercial solvers such as Gurobi or CPLEX.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="samples.html">Samples</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="samples.html#simple-start-optimizing-power-consumption-with-battery-pv">Simple start: Optimizing power consumption with battery &amp; PV</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="samples/grid%20and%20battery/battery_own_consumption.html">EAO - easy and straight forward optimization of energy setups</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="samples.html#illustration-small-power-and-heat-network-in-german">Illustration: Small power and heat network (in German)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="samples/power_and_heat/power_and_heat_sample.html">Einfaches Beispiel “Strom und Wärme”</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="samples.html#handling-large-problems">Handling large problems</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="samples/large_problems/large_problems.html">Large problems: Recipes and EAO strategy</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/large_problems/large_problems.html#Large-problems---focus-on-memory">Large problems - focus on memory</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/large_problems/large_problems.html#Run-time---divide-&amp;-conquer-and-LPs-vs.-MIPs">Run-time - divide &amp; conquer and LPs vs. MIPs</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="samples.html#green-ppa-and-structured-downstream-contract">Green PPA and structured downstream contract</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="samples/green_ppa/sample_green_ppa.html">Optimally supplying a minimum share of green energy</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/green_ppa/sample_green_ppa.html#Some-prerequisites">Some prerequisites</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/green_ppa/sample_green_ppa.html#Define-the-portfolio">Define the portfolio</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/green_ppa/sample_green_ppa.html#Optimize">Optimize</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/green_ppa/sample_green_ppa.html#Interpret-the-results">Interpret the results</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="samples.html#marginal-costs-in-portfolio-optimization">Marginal costs in portfolio optimization</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="samples/marginal_costs/marginal_costs.html">Marginal costs - basic concept and example</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/marginal_costs/marginal_costs.html#Some-prerequisites">Some prerequisites</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/marginal_costs/marginal_costs.html#Set-up-portfolio">Set up portfolio</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/marginal_costs/marginal_costs.html#Perform-the-optimization">Perform the optimization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/marginal_costs/marginal_costs.html#Create-charts-and-interpret-the-results">Create charts and interpret the results</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/marginal_costs/marginal_costs.html#Marginal-costs-and-duals-in-linear-programs">Marginal costs and duals in linear programs</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="samples.html#multi-commodity-optimization">Multi commodity optimization</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="samples/cross_commodity/cross_commodity_sample.html">Cross commodity portfolios</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/cross_commodity/cross_commodity_sample.html#Some-prerequisites">Some prerequisites</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/cross_commodity/cross_commodity_sample.html#Perform-the-optimization">Perform the optimization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/cross_commodity/cross_commodity_sample.html#Create-charts-and-interpret-the-results">Create charts and interpret the results</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="samples.html#split-optimization-to-speed-up-large-problems">Split optimization (to speed up large problems)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="samples/split_optimization/split_optimization.html">Split Optimization</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="samples.html#mixing-long-term-e-g-seasonal-and-short-term-storages-e-g-battery">Mixing long-term (e.g. seasonal) and short-term storages (e.g. battery)</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="samples/mixing_long_and_short_term/mixing_long_and_short_term.html">Mixing long-term and short-term optimization targets</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/mixing_long_and_short_term/mixing_long_and_short_term.html#Some-prerequisites">Some prerequisites</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/mixing_long_and_short_term/mixing_long_and_short_term.html#Perform-the-optimization">Perform the optimization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/mixing_long_and_short_term/mixing_long_and_short_term.html#Create-charts-and-interpret-the-results">Create charts and interpret the results</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="samples.html#combined-heat-and-power">Combined Heat and Power</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="samples/combined_heat_power/chp_sample.html">Combined Heat and Power</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="samples.html#battery-optimization-against-an-order-book">Battery optimization against an order book</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="samples/order_book/order_book_battery.html">Discrete supply decisions - example battery in continuous intraday markets</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/order_book/order_book_battery.html#Perform-the-optimization">Perform the optimization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/order_book/order_book_battery.html#Create-charts-and-interpret-the-results">Create charts and interpret the results</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="samples.html#stochastic-linear-programs">Stochastic Linear Programs</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="samples/stochastic_optimization/slp_sample.html">Stochastic linear program (SLP) to take into account uncertainty</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/stochastic_optimization/slp_sample.html#Some-prerequisites">Some prerequisites</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/stochastic_optimization/slp_sample.html#Set-up-portfolio">Set up portfolio</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/stochastic_optimization/slp_sample.html#Perform-the-optimization">Perform the optimization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/stochastic_optimization/slp_sample.html#Create-charts-and-interpret-the-results">Create charts and interpret the results</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/stochastic_optimization/slp_sample.html#Backtesting:-SLP-vs.-hard-optimization">Backtesting: SLP vs. hard optimization</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="samples.html#robust-optimization">Robust optimization</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="samples/robust_optimization/robust_optimization_szenarios.html">Robust optimization - example with szenario analysis</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/robust_optimization/robust_optimization_szenarios.html#Some-prerequisites">Some prerequisites</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/robust_optimization/robust_optimization_szenarios.html#Define-price-samples">Define price samples</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/robust_optimization/robust_optimization_szenarios.html#Running-the-optimization">Running the optimization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/robust_optimization/robust_optimization_szenarios.html#Analysis">Analysis</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="samples.html#parameter-handling">Parameter handling</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="samples/parameter_management/parameter_management.html">Parameter management</a></li>
-<li class="toctree-l3"><a class="reference internal" href="samples/parameter_management/parameter_management.html#Looking-at-parameters-and-setting-them-to-new-values">Looking at parameters and setting them to new values</a></li>
-</ul>
-</li>
+<li class="toctree-l2"><a class="reference internal" href="samples.html#getting-started">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="samples.html#assets-and-portfolios">Assets and portfolios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="samples.html#contracts-and-markets">Contracts and markets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="samples.html#reserve-marketing">Reserve marketing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="samples.html#uncertainty">Uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="samples.html#large-problems">Large problems</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="eao.html">EAO package</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="eao.html#which-asset-for-what">Which asset for what?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="eao.html#assets">Assets</a></li>
-<li class="toctree-l2"><a class="reference internal" href="eao.html#basic-assets">Basic assets</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_basic.Asset"><code class="docutils literal notranslate"><span class="pre">Asset</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_basic.Contract"><code class="docutils literal notranslate"><span class="pre">Contract</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_basic.ExtendedTransport"><code class="docutils literal notranslate"><span class="pre">ExtendedTransport</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_basic.MultiCommodityContract"><code class="docutils literal notranslate"><span class="pre">MultiCommodityContract</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_basic.OrderBook"><code class="docutils literal notranslate"><span class="pre">OrderBook</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_basic.ScaledAsset"><code class="docutils literal notranslate"><span class="pre">ScaledAsset</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_basic.SimpleContract"><code class="docutils literal notranslate"><span class="pre">SimpleContract</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_basic.Storage"><code class="docutils literal notranslate"><span class="pre">Storage</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_basic.Transport"><code class="docutils literal notranslate"><span class="pre">Transport</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_basic.define_restr"><code class="docutils literal notranslate"><span class="pre">define_restr()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="eao.html#basic-assets">Basic assets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eao.html#structured-assets">Structured assets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eao.html#power-plant-chp-assets">Power plant &amp; CHP assets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eao.html#decentral-power-assets">Decentral power assets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eao.html#reserve-assets">Reserve assets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.portfolio">Portfolio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.optimization">Optimization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.basic_classes">Basic classes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.io">Input and output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.serialization">Serialization</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.stoch_lin_prog">Stochastic linear program</a></li>
+<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.network_graphs">Network graphs</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="eao.html#structured-assets">Structured assets</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_structured.LinkedAsset"><code class="docutils literal notranslate"><span class="pre">LinkedAsset</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_structured.StructuredAsset"><code class="docutils literal notranslate"><span class="pre">StructuredAsset</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="eao.html#power-plant-chp-assets">Power plant &amp; CHP assets</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_plants.CHPAsset"><code class="docutils literal notranslate"><span class="pre">CHPAsset</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_plants.CHPAsset_with_min_load_costs"><code class="docutils literal notranslate"><span class="pre">CHPAsset_with_min_load_costs</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_plants.CHP_PQ_diagram"><code class="docutils literal notranslate"><span class="pre">CHP_PQ_diagram</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_plants.Plant"><code class="docutils literal notranslate"><span class="pre">Plant</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="eao.html#decentral-power-assets">Decentral power assets</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_decentral_power.Battery"><code class="docutils literal notranslate"><span class="pre">Battery</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_decentral_power.RenewableAsset"><code class="docutils literal notranslate"><span class="pre">RenewableAsset</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.assets_decentral_power.n_hour_rule_applies"><code class="docutils literal notranslate"><span class="pre">n_hour_rule_applies()</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.portfolio">Portfolio</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.portfolio.Portfolio"><code class="docutils literal notranslate"><span class="pre">Portfolio</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.optimization">Optimization</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.optimization.OptimProblem"><code class="docutils literal notranslate"><span class="pre">OptimProblem</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.optimization.Results"><code class="docutils literal notranslate"><span class="pre">Results</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.optimization.SplitOptimProblem"><code class="docutils literal notranslate"><span class="pre">SplitOptimProblem</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.basic_classes">Basic classes</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.basic_classes.Node"><code class="docutils literal notranslate"><span class="pre">Node</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.basic_classes.StartEndValueDict"><code class="docutils literal notranslate"><span class="pre">StartEndValueDict</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.basic_classes.Timegrid"><code class="docutils literal notranslate"><span class="pre">Timegrid</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.basic_classes.Unit"><code class="docutils literal notranslate"><span class="pre">Unit</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.basic_classes.convert_time_unit"><code class="docutils literal notranslate"><span class="pre">convert_time_unit()</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.io">Input and output</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.io.extract_output"><code class="docutils literal notranslate"><span class="pre">extract_output()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.io.get_param"><code class="docutils literal notranslate"><span class="pre">get_param()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.io.get_params_tree"><code class="docutils literal notranslate"><span class="pre">get_params_tree()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.io.optimize"><code class="docutils literal notranslate"><span class="pre">optimize()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.io.output_to_file"><code class="docutils literal notranslate"><span class="pre">output_to_file()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.io.set_param"><code class="docutils literal notranslate"><span class="pre">set_param()</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.serialization">Serialization</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.serialization.from_json"><code class="docutils literal notranslate"><span class="pre">from_json()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.serialization.json_deserialize_objects"><code class="docutils literal notranslate"><span class="pre">json_deserialize_objects()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.serialization.json_serialize_objects"><code class="docutils literal notranslate"><span class="pre">json_serialize_objects()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.serialization.run_from_json"><code class="docutils literal notranslate"><span class="pre">run_from_json()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.serialization.to_json"><code class="docutils literal notranslate"><span class="pre">to_json()</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.stoch_lin_prog">Stochastic linear program</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.stoch_lin_prog.make_slp"><code class="docutils literal notranslate"><span class="pre">make_slp()</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="eao.html#module-eaopack.network_graphs">Network graphs</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="eao.html#eaopack.network_graphs.create_graph"><code class="docutils literal notranslate"><span class="pre">create_graph()</span></code></a></li>
-</ul>
-</li>
+<li class="toctree-l1"><a class="reference internal" href="ci.html">Continuous integration and testing</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="ci.html#workflow-overview">Workflow overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ci.html#run-checks-locally">Run checks locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ci.html#pipeline-improvements">Pipeline improvements</a></li>
 </ul>
 </li>
 </ul>
 </div>
+</section>
 </section>
 <section id="indices-and-tables">
 <h1>Indices and tables<a class="headerlink" href="#indices-and-tables" title="Link to this heading"></a></h1>

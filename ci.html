@@ -1,0 +1,184 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Continuous integration and testing &mdash; EAO  documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/css/custom.css?v=d2ebc91c" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="EAO package" href="eao.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html">
+            
+              <img src="_static/EAO_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="samples.html">Samples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="eao.html">EAO package</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Continuous integration and testing</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#workflow-overview">Workflow overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#run-checks-locally">Run checks locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pipeline-improvements">Pipeline improvements</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">EAO</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Continuous integration and testing</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/ci.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="continuous-integration-and-testing">
+<h1>Continuous integration and testing<a class="headerlink" href="#continuous-integration-and-testing" title="Link to this heading"></a></h1>
+<section id="workflow-overview">
+<h2>Workflow overview<a class="headerlink" href="#workflow-overview" title="Link to this heading"></a></h2>
+<p>The GitHub Actions workflows currently cover different events and checks:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 30.0%" />
+<col style="width: 40.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Workflow</p></th>
+<th class="head"><p>When it runs</p></th>
+<th class="head"><p>What it checks or publishes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Tests</span> <span class="pre">and</span> <span class="pre">notebook</span> <span class="pre">samples</span></code></p></td>
+<td><p>Pushes to <code class="docutils literal notranslate"><span class="pre">develop</span></code>; pull requests targeting <code class="docutils literal notranslate"><span class="pre">main</span></code> or <code class="docutils literal notranslate"><span class="pre">develop</span></code>; manual dispatch</p></td>
+<td><p>Creates the <code class="docutils literal notranslate"><span class="pre">eao_env</span></code> Conda environment, runs the full pytest suite with coverage, then executes the sample notebooks.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">unittests_update_badges.yml</span></code></p></td>
+<td><p>Pushes to <code class="docutils literal notranslate"><span class="pre">main</span></code>; manual dispatch</p></td>
+<td><p>Runs pytest and publishes the test and coverage badges to <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code>. Notebook execution is not part of this workflow.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">unittests_only.yml</span></code></p></td>
+<td><p>Manual dispatch</p></td>
+<td><p>Runs pytest and writes a test status file; it does not publish badges.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">makedocs.yml</span></code></p></td>
+<td><p>Pushes to <code class="docutils literal notranslate"><span class="pre">main</span></code>; manual dispatch</p></td>
+<td><p>Builds Sphinx HTML and publishes it to <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code>. It does not execute the notebook samples.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">publish-to-pypi.yml</span></code></p></td>
+<td><p>Manual dispatch</p></td>
+<td><p>Builds source and wheel distributions and publishes them to PyPI.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The combined test workflow runs <code class="docutils literal notranslate"><span class="pre">doc/source/samples/run_notebook_samples.py</span></code>.
+That script executes notebooks in the immediate subdirectories of
+<code class="docutils literal notranslate"><span class="pre">doc/source/samples</span></code> and skips <code class="docutils literal notranslate"><span class="pre">large_problems.ipynb</span></code>. Pytest runs the
+repository’s test suite under <code class="docutils literal notranslate"><span class="pre">tests/</span></code>.</p>
+</section>
+<section id="run-checks-locally">
+<h2>Run checks locally<a class="headerlink" href="#run-checks-locally" title="Link to this heading"></a></h2>
+<p>Create the same Conda environment used by the test workflow and run the tests:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda<span class="w"> </span>env<span class="w"> </span>create<span class="w"> </span>--file<span class="w"> </span>environment.yml
+conda<span class="w"> </span>activate<span class="w"> </span>eao_env
+pytest
+</pre></div>
+</div>
+<p>To run the full test suite with coverage and execute the notebook samples:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pytest<span class="w"> </span>--cov<span class="o">=</span>.<span class="w"> </span>--cov-report<span class="o">=</span>term-missing
+python<span class="w"> </span>-m<span class="w"> </span>ipykernel<span class="w"> </span>install<span class="w"> </span>--user<span class="w"> </span>--name<span class="o">=</span>eao_env
+<span class="nb">export</span><span class="w"> </span><span class="nv">PYTHONPATH</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="si">${</span><span class="nv">PYTHONPATH</span><span class="p">:+:</span><span class="nv">$PYTHONPATH</span><span class="si">}</span><span class="s2">"</span>
+python<span class="w"> </span>doc/source/samples/run_notebook_samples.py
+</pre></div>
+</div>
+</section>
+<section id="pipeline-improvements">
+<h2>Pipeline improvements<a class="headerlink" href="#pipeline-improvements" title="Link to this heading"></a></h2>
+<p>The following changes would make the pipeline easier to maintain and faster to
+diagnose:</p>
+<ul class="simple">
+<li><p>Consolidate the overlapping manual and badge-generating pytest workflows so
+there is one canonical unit-test job and one source of test status.</p></li>
+<li><p>Separate pull-request documentation validation from deployment. Build Sphinx
+without writing to <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> on pull requests, then deploy only from
+<code class="docutils literal notranslate"><span class="pre">main</span></code>.</p></li>
+<li><p>Pin the Python version, Conda setup version, and documentation dependencies;
+avoid <code class="docutils literal notranslate"><span class="pre">latest</span></code> and automatic Conda updates so failures are reproducible.</p></li>
+<li><p>Cache Conda packages and separate fast unit tests from notebook execution so
+test failures surface quickly while notebook checks remain visible.</p></li>
+<li><p>Use least-privilege workflow permissions and a dedicated deployment action
+instead of embedding <code class="docutils literal notranslate"><span class="pre">GITHUB_TOKEN</span></code> in a clone URL. Publish packages through
+PyPI trusted publishing when repository configuration supports it.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <div role="contentinfo">
+    <p>
+        &copy 2025 - <a href="https://rivacon.com/impressum/">Impressum</a>
+    </p>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

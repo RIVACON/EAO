@@ -1,0 +1,519 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battery with FCR: one week with 4h products &mdash; EAO  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/nbsphinx-code-cells.css?v=2aa19091" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=d2ebc91c" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Stochastic linear program (SLP) to take into account uncertainty" href="../stochastic_optimization/slp_sample.html" />
+    <link rel="prev" title="Reserve marketing with ReserveLink" href="sample_reserve_marketing.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html">
+            
+              <img src="../../_static/EAO_logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../samples.html">Samples</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#getting-started">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#assets-and-portfolios">Assets and portfolios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#contracts-and-markets">Contracts and markets</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#reserve-marketing">Reserve marketing</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="sample_reserve_marketing.html">Reserve marketing with <code class="docutils literal notranslate"><span class="pre">ReserveLink</span></code></a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Battery with FCR: one week with 4h products</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#Some-prerequisites">Some prerequisites</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Perform-the-optimization">Perform the optimization</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Charts:-how-to-read-them">Charts: how to read them</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Exclusive:-each-hour-either-energy-or-FCR">Exclusive: each hour either energy or FCR</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Stacked:-energy-and-FCR-at-the-same-time">Stacked: energy and FCR at the same time</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#uncertainty">Uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#large-problems">Large problems</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../eao.html">EAO package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ci.html">Continuous integration and testing</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">EAO</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../samples.html">Samples</a></li>
+      <li class="breadcrumb-item active">Battery with FCR: one week with 4h products</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/samples/reserve/sample_battery_fcr_week.ipynb.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="Battery-with-FCR:-one-week-with-4h-products">
+<h1>Battery with FCR: one week with 4h products<a class="headerlink" href="#Battery-with-FCR:-one-week-with-4h-products" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">ReserveBattery</span></code> inherits from <code class="docutils literal notranslate"><span class="pre">eao.assets.Battery</span></code>. It sells energy hourly and FCR (symmetric) in 4h blocks, either stacked or exclusive.</p>
+<section id="Some-prerequisites">
+<h2>Some prerequisites<a class="headerlink" href="#Some-prerequisites" title="Link to this heading"></a></h2>
+<section id="Basics">
+<h3>Basics<a class="headerlink" href="#Basics" title="Link to this heading"></a></h3>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">eaopack</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">eao</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+</pre></div>
+</div>
+</div>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">mark_blocks</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">'''shade every second 4h product and draw the block borders'''</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">t0</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">date_range</span><span class="p">(</span><span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">freq</span><span class="o">=</span><span class="s1">'4h'</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">axes</span><span class="p">:</span>
+            <span class="n">a</span><span class="o">.</span><span class="n">axvline</span><span class="p">(</span><span class="n">t0</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'grey'</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">a</span><span class="o">.</span><span class="n">axvspan</span><span class="p">(</span><span class="n">t0</span><span class="p">,</span> <span class="n">t0</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="s1">'4h'</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="s1">'grey'</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.12</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">series</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">'''value holds for the whole time step'''</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">series</span><span class="p">,</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="n">series</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]],</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="n">series</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="s1">'1h'</span><span class="p">)])])</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">where</span><span class="o">=</span><span class="s1">'post'</span><span class="p">,</span> <span class="o">**</span><span class="n">kw</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="Nodes">
+<h3>Nodes<a class="headerlink" href="#Nodes" title="Link to this heading"></a></h3>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">node_power</span> <span class="o">=</span> <span class="n">eao</span><span class="o">.</span><span class="n">assets</span><span class="o">.</span><span class="n">Node</span><span class="p">(</span><span class="s1">'power'</span><span class="p">)</span>
+<span class="n">node_fcr</span>   <span class="o">=</span> <span class="n">eao</span><span class="o">.</span><span class="n">assets</span><span class="o">.</span><span class="n">Node</span><span class="p">(</span><span class="s1">'fcr'</span><span class="p">)</span>     <span class="c1"># balance in MW*h, price in EUR/MW/h</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="Assets">
+<h3>Assets<a class="headerlink" href="#Assets" title="Link to this heading"></a></h3>
+<section id="The-battery">
+<h4>The battery<a class="headerlink" href="#The-battery" title="Link to this heading"></a></h4>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">battery</span> <span class="o">=</span> <span class="n">eao</span><span class="o">.</span><span class="n">assets</span><span class="o">.</span><span class="n">ReserveBattery</span><span class="p">(</span>
+    <span class="c1"># --- reserve</span>
+    <span class="n">name</span>              <span class="o">=</span> <span class="s1">'battery'</span><span class="p">,</span>
+    <span class="n">nodes</span>             <span class="o">=</span> <span class="n">node_power</span><span class="p">,</span>
+    <span class="n">node_fcr</span>          <span class="o">=</span> <span class="n">node_fcr</span><span class="p">,</span>   <span class="c1"># symmetric reserve; also: node_srl_pos, node_srl_neg</span>
+    <span class="n">fcr_hours</span>         <span class="o">=</span> <span class="mf">0.25</span><span class="p">,</span>       <span class="c1"># energy to hold per MW, each direction [h]</span>
+    <span class="n">max_share_reserve</span> <span class="o">=</span> <span class="mf">0.8</span><span class="p">,</span>        <span class="c1"># reserve of 0.8 * power blocks all power, linear</span>
+    <span class="n">exclusive</span>         <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>      <span class="c1"># True: per step energy OR reserve</span>
+    <span class="c1"># --- as in eao.assets.Battery</span>
+    <span class="n">size</span>              <span class="o">=</span> <span class="mi">20</span><span class="p">,</span>         <span class="c1"># [MWh]</span>
+    <span class="n">cap_in</span>            <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>         <span class="c1"># charging power [MW]</span>
+    <span class="n">cap_out</span>           <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>         <span class="c1"># discharging power [MW]</span>
+    <span class="n">eff_in</span>            <span class="o">=</span> <span class="mf">0.95</span><span class="p">,</span>
+    <span class="n">eff_out</span>           <span class="o">=</span> <span class="mf">0.95</span><span class="p">,</span>
+    <span class="n">start_level</span>       <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>         <span class="c1"># [MWh]</span>
+    <span class="n">end_level</span>         <span class="o">=</span> <span class="mi">10</span><span class="p">,</span>         <span class="c1"># [MWh]</span>
+    <span class="n">min_level</span>         <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>          <span class="c1"># float, str (key in prices) or dict</span>
+    <span class="n">max_level</span>         <span class="o">=</span> <span class="mi">20</span><span class="p">,</span>         <span class="c1"># float, str (key in prices) or dict</span>
+    <span class="n">no_simult_in_out</span>  <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="Power-market">
+<h4>Power market<a class="headerlink" href="#Power-market" title="Link to this heading"></a></h4>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">market</span> <span class="o">=</span> <span class="n">eao</span><span class="o">.</span><span class="n">assets</span><span class="o">.</span><span class="n">SimpleContract</span><span class="p">(</span>
+    <span class="n">name</span>    <span class="o">=</span> <span class="s1">'market'</span><span class="p">,</span>
+    <span class="n">nodes</span>   <span class="o">=</span> <span class="n">node_power</span><span class="p">,</span>
+    <span class="n">price</span>   <span class="o">=</span> <span class="s1">'power'</span><span class="p">,</span>      <span class="c1"># key in prices [EUR/MWh]</span>
+    <span class="n">min_cap</span> <span class="o">=</span> <span class="o">-</span><span class="mi">100</span><span class="p">,</span>         <span class="c1"># max. purchase [MW]</span>
+    <span class="n">max_cap</span> <span class="o">=</span>  <span class="mi">100</span><span class="p">)</span>         <span class="c1"># max. sale into the portfolio [MW]</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="FCR-sale-contract">
+<h4>FCR sale contract<a class="headerlink" href="#FCR-sale-contract" title="Link to this heading"></a></h4>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sale_fcr</span> <span class="o">=</span> <span class="n">eao</span><span class="o">.</span><span class="n">assets</span><span class="o">.</span><span class="n">SimpleContract</span><span class="p">(</span>
+    <span class="n">name</span>    <span class="o">=</span> <span class="s1">'sale_fcr'</span><span class="p">,</span>
+    <span class="n">nodes</span>   <span class="o">=</span> <span class="n">node_fcr</span><span class="p">,</span>
+    <span class="n">price</span>   <span class="o">=</span> <span class="s1">'fcr'</span><span class="p">,</span>      <span class="c1"># capacity price [EUR/MW/h]</span>
+    <span class="n">min_cap</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1000</span><span class="p">,</span>        <span class="c1"># max. volume that can be sold [MW]</span>
+    <span class="n">max_cap</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>            <span class="c1"># sale only</span>
+    <span class="n">freq</span>    <span class="o">=</span> <span class="s1">'4h'</span><span class="p">)</span>         <span class="c1"># 4h product: volume and price constant per block</span>
+</pre></div>
+</div>
+</div>
+</section>
+</section>
+<section id="The-overall-portfolio">
+<h3>The overall portfolio<a class="headerlink" href="#The-overall-portfolio" title="Link to this heading"></a></h3>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">portf</span> <span class="o">=</span> <span class="n">eao</span><span class="o">.</span><span class="n">portfolio</span><span class="o">.</span><span class="n">Portfolio</span><span class="p">([</span><span class="n">battery</span><span class="p">,</span> <span class="n">market</span><span class="p">,</span> <span class="n">sale_fcr</span><span class="p">])</span>
+<span class="n">timegrid</span> <span class="o">=</span> <span class="n">eao</span><span class="o">.</span><span class="n">assets</span><span class="o">.</span><span class="n">Timegrid</span><span class="p">(</span><span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2027</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">dt</span><span class="o">.</span><span class="n">datetime</span><span class="p">(</span><span class="mi">2027</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">11</span><span class="p">),</span> <span class="n">freq</span><span class="o">=</span><span class="s1">'h'</span><span class="p">)</span>
+<span class="n">portf</span><span class="o">.</span><span class="n">set_timegrid</span><span class="p">(</span><span class="n">timegrid</span><span class="p">)</span>
+<span class="n">eao</span><span class="o">.</span><span class="n">network_graphs</span><span class="o">.</span><span class="n">create_graph</span><span class="p">(</span><span class="n">portf</span><span class="o">=</span><span class="n">portf</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s1">'Battery with FCR'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../../_images/samples_reserve_sample_battery_fcr_week_13_0.png" src="../../_images/samples_reserve_sample_battery_fcr_week_13_0.png" />
+</div>
+</div>
+</section>
+</section>
+<section id="Perform-the-optimization">
+<h2>Perform the optimization<a class="headerlink" href="#Perform-the-optimization" title="Link to this heading"></a></h2>
+<p>Synthetic data. We compare energy only, stacked and exclusive.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">rng</span><span class="p">,</span> <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">7</span><span class="p">),</span> <span class="n">timegrid</span><span class="o">.</span><span class="n">T</span>
+<span class="n">h</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">T</span><span class="p">)</span>
+<span class="n">weekend</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DatetimeIndex</span><span class="p">(</span><span class="n">timegrid</span><span class="o">.</span><span class="n">timepoints</span><span class="p">)</span><span class="o">.</span><span class="n">dayofweek</span> <span class="o">&gt;=</span> <span class="mi">5</span>
+<span class="n">prices</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'power'</span><span class="p">:</span> <span class="mi">90</span> <span class="o">-</span> <span class="mi">25</span><span class="o">*</span><span class="n">weekend</span> <span class="o">+</span> <span class="mi">30</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">*</span><span class="p">(</span><span class="n">h</span> <span class="o">-</span> <span class="mi">9</span><span class="p">)</span><span class="o">/</span><span class="mi">24</span><span class="p">)</span> <span class="o">+</span> <span class="mi">20</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">4</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">*</span><span class="p">(</span><span class="n">h</span> <span class="o">-</span> <span class="mi">4</span><span class="p">)</span><span class="o">/</span><span class="mi">24</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">T</span><span class="p">),</span>
+          <span class="s1">'fcr'</span><span class="p">:</span>   <span class="n">np</span><span class="o">.</span><span class="n">repeat</span><span class="p">(</span><span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="n">T</span><span class="o">//</span><span class="mi">4</span><span class="p">),</span> <span class="mi">4</span><span class="p">)}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">portf</span><span class="p">,</span> <span class="n">asset</span><span class="p">):</span>
+    <span class="n">op</span>  <span class="o">=</span> <span class="n">portf</span><span class="o">.</span><span class="n">setup_optim_problem</span><span class="p">(</span><span class="n">prices</span><span class="p">,</span> <span class="n">timegrid</span><span class="p">)</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="n">op</span><span class="o">.</span><span class="n">optimize</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="nb">str</span><span class="p">),</span> <span class="n">res</span>
+    <span class="k">return</span> <span class="n">res</span><span class="p">,</span> <span class="n">eao</span><span class="o">.</span><span class="n">io</span><span class="o">.</span><span class="n">extract_output</span><span class="p">(</span><span class="n">portf</span><span class="p">,</span> <span class="n">op</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="n">prices</span><span class="p">),</span> <span class="n">asset</span><span class="o">.</span><span class="n">fill_level</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">res</span><span class="p">)</span>
+
+<span class="n">res</span><span class="p">,</span> <span class="n">out</span><span class="p">,</span> <span class="n">soc</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">portf</span><span class="p">,</span> <span class="n">battery</span><span class="p">)</span>
+
+<span class="c1"># same battery, exclusive</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+<span class="n">battery_ex</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">battery</span><span class="p">)</span>
+<span class="n">battery_ex</span><span class="o">.</span><span class="n">exclusive</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="n">res_ex</span><span class="p">,</span> <span class="n">out_ex</span><span class="p">,</span> <span class="n">soc_ex</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">eao</span><span class="o">.</span><span class="n">portfolio</span><span class="o">.</span><span class="n">Portfolio</span><span class="p">([</span><span class="n">battery_ex</span><span class="p">,</span> <span class="n">market</span><span class="p">,</span> <span class="n">sale_fcr</span><span class="p">]),</span> <span class="n">battery_ex</span><span class="p">)</span>
+
+<span class="c1"># energy only</span>
+<span class="n">plain</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">battery</span><span class="p">)</span>
+<span class="n">plain</span><span class="o">.</span><span class="n">products</span><span class="p">,</span> <span class="n">plain</span><span class="o">.</span><span class="n">nodes</span> <span class="o">=</span> <span class="p">[],</span> <span class="n">plain</span><span class="o">.</span><span class="n">nodes</span><span class="p">[:</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">res0</span> <span class="o">=</span> <span class="n">run</span><span class="p">(</span><span class="n">eao</span><span class="o">.</span><span class="n">portfolio</span><span class="o">.</span><span class="n">Portfolio</span><span class="p">([</span><span class="n">plain</span><span class="p">,</span> <span class="n">market</span><span class="p">]),</span> <span class="n">plain</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'value [EUR]'</span><span class="p">:</span> <span class="p">[</span><span class="n">res0</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">res_ex</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">res</span><span class="o">.</span><span class="n">value</span><span class="p">]},</span>
+             <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s1">'energy only'</span><span class="p">,</span> <span class="s1">'exclusive'</span><span class="p">,</span> <span class="s1">'stacked'</span><span class="p">])</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_4176/2604020918.py:3: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+  weekend = pd.DatetimeIndex(timegrid.timepoints).dayofweek &gt;= 5
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
+</pre></div>
+</div>
+<div class="output_area rendered_html docutils container">
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>value [EUR]</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>energy only</th>
+      <td>12362.0</td>
+    </tr>
+    <tr>
+      <th>exclusive</th>
+      <td>24441.0</td>
+    </tr>
+    <tr>
+      <th>stacked</th>
+      <td>26962.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></div>
+</div>
+</section>
+<section id="Charts:-how-to-read-them">
+<h2>Charts: how to read them<a class="headerlink" href="#Charts:-how-to-read-them" title="Link to this heading"></a></h2>
+<p>Shaded and white areas are the 42 products of 4h.</p>
+<ol class="arabic simple">
+<li><p><strong>Dispatch and FCR [MW]:</strong> energy above zero is discharging (selling), below zero charging (buying). FCR is capacity held ready; no energy flows from it (activation is not modelled).</p></li>
+<li><p><strong>Fill level [MWh]:</strong> level at the end of each hour. The dashed lines are the limits caused by the offered FCR.</p></li>
+<li><p><strong>Prices:</strong> power per hour, FCR per 4h product.</p></li>
+</ol>
+<section id="The-limits">
+<h3>The limits<a class="headerlink" href="#The-limits" title="Link to this heading"></a></h3>
+<p><strong>Fill level.</strong> The battery must be able to deliver the offered FCR for <code class="docutils literal notranslate"><span class="pre">fcr_hours</span></code> in both directions:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">min</span> <span class="pre">=</span> <span class="pre">min_level</span> <span class="pre">+</span> <span class="pre">FCR</span> <span class="pre">*</span> <span class="pre">fcr_hours</span> <span class="pre">/</span> <span class="pre">eff_out</span></code> (energy to deliver upwards)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max</span> <span class="pre">=</span> <span class="pre">max_level</span> <span class="pre">-</span> <span class="pre">FCR</span> <span class="pre">*</span> <span class="pre">fcr_hours</span> <span class="pre">*</span> <span class="pre">eff_in</span></code> (room to absorb downwards)</p></li>
+</ul>
+<p>At 8 MW FCR: min = 0 + 8 * 0.25 / 0.95 = <strong>2.11 MWh</strong>, max = 20 - 8 * 0.25 * 0.95 = <strong>18.1 MWh</strong>. Without FCR the limits are 0 and 20 MWh. They apply at the start and end of every hour with FCR.</p>
+<p><strong>Power.</strong> <code class="docutils literal notranslate"><span class="pre">|energy|</span> <span class="pre">+</span> <span class="pre">FCR</span> <span class="pre">/</span> <span class="pre">max_share_reserve</span> <span class="pre">&lt;=</span> <span class="pre">10</span> <span class="pre">MW</span></code>, here <code class="docutils literal notranslate"><span class="pre">|energy|</span> <span class="pre">+</span> <span class="pre">1.25</span> <span class="pre">*</span> <span class="pre">FCR</span> <span class="pre">&lt;=</span> <span class="pre">10</span></code>. So FCR is at most 8 MW, and 8 MW leaves nothing for energy.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[9]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">plot</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">soc</span><span class="p">,</span> <span class="n">title</span><span class="p">):</span>
+    <span class="n">d</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="s1">'dispatch'</span><span class="p">]</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="s1">'battery (power)'</span><span class="p">],</span> <span class="n">d</span><span class="p">[</span><span class="s1">'battery (fcr)'</span><span class="p">]</span>
+    <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">11</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">tight_layout</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">step</span><span class="p">(</span><span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">x</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'energy (+ discharge, - charge)'</span><span class="p">)</span>
+    <span class="n">step</span><span class="p">(</span><span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">r</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'FCR'</span><span class="p">)</span>
+    <span class="c1"># fill level is measured at the END of each step</span>
+    <span class="n">level</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">r_</span><span class="p">[</span><span class="n">battery</span><span class="o">.</span><span class="n">start_level</span><span class="p">,</span> <span class="n">soc</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">),</span> <span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">pd</span><span class="o">.</span><span class="n">Timedelta</span><span class="p">(</span><span class="s1">'1h'</span><span class="p">)))</span>
+    <span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">level</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">level</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'fill level'</span><span class="p">)</span>
+    <span class="n">step</span><span class="p">(</span><span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">battery</span><span class="o">.</span><span class="n">min_level</span> <span class="o">+</span> <span class="n">r</span><span class="o">*</span><span class="n">battery</span><span class="o">.</span><span class="n">fcr_hours</span><span class="o">/</span><span class="n">battery</span><span class="o">.</span><span class="n">eff_out</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s1">'--'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'min for FCR'</span><span class="p">)</span>
+    <span class="n">step</span><span class="p">(</span><span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">battery</span><span class="o">.</span><span class="n">max_level</span> <span class="o">-</span> <span class="n">r</span><span class="o">*</span><span class="n">battery</span><span class="o">.</span><span class="n">fcr_hours</span><span class="o">*</span><span class="n">battery</span><span class="o">.</span><span class="n">eff_in</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s1">'--'</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'max for FCR'</span><span class="p">)</span>
+    <span class="n">step</span><span class="p">(</span><span class="n">ax</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">prices</span><span class="p">[</span><span class="s1">'power'</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s1">'power [EUR/MWh]'</span><span class="p">)</span>
+    <span class="n">step</span><span class="p">(</span><span class="n">ax</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">prices</span><span class="p">[</span><span class="s1">'fcr'</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s1">'FCR [EUR/MW/h]'</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'C1'</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="p">[</span><span class="n">title</span> <span class="o">+</span> <span class="s1">': dispatch and FCR [MW]'</span><span class="p">,</span> <span class="s1">'fill level [MWh]'</span><span class="p">,</span> <span class="s1">'power price'</span><span class="p">,</span> <span class="s1">'FCR price'</span><span class="p">]):</span>
+        <span class="n">a</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+        <span class="n">a</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">'upper right'</span><span class="p">)</span>
+    <span class="n">mark_blocks</span><span class="p">(</span><span class="n">ax</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</section>
+</section>
+<section id="Exclusive:-each-hour-either-energy-or-FCR">
+<h2>Exclusive: each hour either energy or FCR<a class="headerlink" href="#Exclusive:-each-hour-either-energy-or-FCR" title="Link to this heading"></a></h2>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plot</span><span class="p">(</span><span class="n">out_ex</span><span class="p">,</span> <span class="n">soc_ex</span><span class="p">,</span> <span class="s1">'exclusive'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../../_images/samples_reserve_sample_battery_fcr_week_19_0.png" src="../../_images/samples_reserve_sample_battery_fcr_week_19_0.png" />
+</div>
+</div>
+<section id="Interpretation:-exclusive">
+<h3>Interpretation: exclusive<a class="headerlink" href="#Interpretation:-exclusive" title="Link to this heading"></a></h3>
+<p><strong>Reserve dispatch.</strong> A product is either full FCR (8 MW) or none, never in between. FCR is offered in 31 of 42 products (mean 5.9 MW). Because FCR is constant over 4h, one offer blocks energy for all four hours.</p>
+<p><strong>Power dispatch.</strong> Energy moves only in the 11 free products, with up to the full 10 MW. Within such a product the battery can switch from charging to discharging hour by hour, using the hourly price differences. Example Wed 00-04: -10, +10, -7.9, -10 MW.</p>
+<p><strong>Fill level and its limits.</strong></p>
+<ul class="simple">
+<li><p>In FCR products nothing moves, so the level is flat. It must already lie between 2.11 and 18.1 MWh when the product starts.</p></li>
+<li><p>In free products the limits open to 0 and 20 MWh (dashed lines step outwards). The level may use the whole battery.</p></li>
+<li><p>The free product is also used to <strong>position</strong> the level for the next FCR products and the next price move. Mon 12-16 takes it from 10 down to 2.1 MWh, where it stays until Wed 00. Wed 00-04 brings it up to 18.1 MWh.</p></li>
+</ul>
+<p><strong>Start and end.</strong> The week starts with three FCR products at 10 MWh, well inside the window. The last two products (Sun 16-24) are free, so that the battery can return to <code class="docutils literal notranslate"><span class="pre">end_level</span> <span class="pre">=</span> <span class="pre">10</span></code>.</p>
+<p><strong>Revenue:</strong> about 17,900 EUR FCR plus 6,500 EUR energy = 24,441 EUR.</p>
+</section>
+</section>
+<section id="Stacked:-energy-and-FCR-at-the-same-time">
+<h2>Stacked: energy and FCR at the same time<a class="headerlink" href="#Stacked:-energy-and-FCR-at-the-same-time" title="Link to this heading"></a></h2>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[11]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">plot</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">soc</span><span class="p">,</span> <span class="s1">'stacked'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<img alt="../../_images/samples_reserve_sample_battery_fcr_week_22_0.png" src="../../_images/samples_reserve_sample_battery_fcr_week_22_0.png" />
+</div>
+</div>
+<section id="Interpretation:-stacked">
+<h3>Interpretation: stacked<a class="headerlink" href="#Interpretation:-stacked" title="Link to this heading"></a></h3>
+<p><strong>Reserve dispatch.</strong> FCR is offered in all 42 products, 8 MW in most of them (mean 6.7 MW). It is reduced only when power is needed to move energy.</p>
+<p><strong>Power dispatch.</strong> In most products energy is flat over the four hours and much smaller than in the exclusive case. The power limit is used fully in these products:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>typical product</p></th>
+<th class="head"><p>energy</p></th>
+<th class="head"><p>FCR</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">energy</span> <span class="pre">+</span> <span class="pre">1.25</span> <span class="pre">*</span> <span class="pre">FCR</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>night, charging (e.g. Tue 00-04)</p></td>
+<td><p>-4.2 MW</p></td>
+<td><p>4.6 MW</p></td>
+<td><p>10 MW</p></td>
+</tr>
+<tr class="row-odd"><td><p>late afternoon, discharging (e.g. Tue 16-20)</p></td>
+<td><p>+3.8 MW</p></td>
+<td><p>5.0 MW</p></td>
+<td><p>10 MW</p></td>
+</tr>
+<tr class="row-even"><td><p>all others without energy</p></td>
+<td><p>0 MW</p></td>
+<td><p>8.0 MW</p></td>
+<td><p>10 MW</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why exactly 4.2 and 3.8 MW?</strong> Within 4h the battery moves from 2.1 to 18.1 MWh and back, i.e. 16 MWh: the window left by 8 MW FCR. Charging needs 16 / 0.95 / 4 = 4.2 MW, discharging 16 * 0.95 / 4 = 3.8 MW. The remaining power goes to FCR.</p>
+<p><strong>Fill level and its limits.</strong></p>
+<ul class="simple">
+<li><p>The level swings between the two dashed lines of a full FCR offer: charged to 18.1 MWh in cheap hours, discharged to 2.1 MWh in expensive ones.</p></li>
+<li><p>Where FCR is lower (4.6 or 5.0 MW) the dashed lines move apart. The level passes through this wider window while charging or discharging.</p></li>
+<li><p>Unlike in the exclusive case, the battery never uses the last 2 MWh at the top or bottom as long as it offers 8 MW.</p></li>
+</ul>
+<p><strong>Exceptions.</strong> Mon 00-04 charges at only 2.1 MW, as the battery starts at 10 MWh. Wed 16-20 sells at 7.6 MW in two expensive hours and offers only 1.9 MW FCR, as the FCR price is low (6). The last products bring the level back to 10 MWh.</p>
+<p><strong>Revenue:</strong> about 18,700 EUR FCR plus 8,200 EUR energy = 26,962 EUR.</p>
+</section>
+<section id="Comparison">
+<h3>Comparison<a class="headerlink" href="#Comparison" title="Link to this heading"></a></h3>
+<p>Stacked earns about 2,500 EUR more. It can sell FCR in every product and still move energy, while exclusive has to give up FCR completely to charge or discharge. Exclusive cycles harder in fewer hours (about 140 MWh charged against 119 MWh).</p>
+</section>
+<section id="Check-the-results">
+<h3>Check the results<a class="headerlink" href="#Check-the-results" title="Link to this heading"></a></h3>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">tol</span> <span class="o">=</span> <span class="mf">1e-4</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">o</span> <span class="ow">in</span> <span class="p">{</span><span class="s1">'stacked'</span><span class="p">:</span> <span class="n">out</span><span class="p">,</span> <span class="s1">'exclusive'</span><span class="p">:</span> <span class="n">out_ex</span><span class="p">}</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">o</span><span class="p">[</span><span class="s1">'dispatch'</span><span class="p">][</span><span class="s1">'battery (power)'</span><span class="p">],</span> <span class="n">o</span><span class="p">[</span><span class="s1">'dispatch'</span><span class="p">][</span><span class="s1">'battery (fcr)'</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">ptp</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">tol</span>      <span class="c1"># flat per block</span>
+    <span class="k">assert</span> <span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span> <span class="o">+</span> <span class="n">r</span><span class="o">/</span><span class="mf">0.8</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="mi">10</span> <span class="o">+</span> <span class="n">tol</span>                      <span class="c1"># power</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s1">'exclusive'</span><span class="p">:</span>
+        <span class="k">assert</span> <span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">abs</span><span class="p">(),</span> <span class="n">r</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">tol</span>                   <span class="c1"># energy OR FCR</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="s1">'ok, mean FCR'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">1</span><span class="p">),</span> <span class="s1">'MW'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+stacked ok, mean FCR 6.7 MW
+exclusive ok, mean FCR 5.9 MW
+</pre></div></div>
+</div>
+</section>
+<section id="Limitations">
+<h3>Limitations<a class="headerlink" href="#Limitations" title="Link to this heading"></a></h3>
+<p>Activation energy, bid sizes and price acceptance risk are not modelled. Perfect foresight. Check <code class="docutils literal notranslate"><span class="pre">fcr_hours</span></code> and <code class="docutils literal notranslate"><span class="pre">max_share_reserve</span></code> against current prequalification rules.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <div role="contentinfo">
+    <p>
+        &copy 2025 - <a href="https://rivacon.com/impressum/">Impressum</a>
+    </p>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

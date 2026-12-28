@@ -24,7 +24,7 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Cross commodity portfolios" href="../cross_commodity/cross_commodity_sample.html" />
+    <link rel="next" title="Discrete supply decisions - example battery in continuous intraday markets" href="../order_book/order_book_battery.html" />
     <link rel="prev" title="Optimally supplying a minimum share of green energy" href="../green_ppa/sample_green_ppa.html" /> 
 </head>
 
@@ -51,34 +51,28 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="../../samples.html">Samples</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#simple-start-optimizing-power-consumption-with-battery-pv">Simple start: Optimizing power consumption with battery &amp; PV</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#illustration-small-power-and-heat-network-in-german">Illustration: Small power and heat network (in German)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#handling-large-problems">Handling large problems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#green-ppa-and-structured-downstream-contract">Green PPA and structured downstream contract</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#marginal-costs-in-portfolio-optimization">Marginal costs in portfolio optimization</a><ul class="current">
-<li class="toctree-l3 current"><a class="current reference internal" href="#">Marginal costs - basic concept and example</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Some-prerequisites">Some prerequisites</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Basic-definitions">Basic definitions</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Parameter-setting">Parameter setting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#getting-started">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#assets-and-portfolios">Assets and portfolios</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#contracts-and-markets">Contracts and markets</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../green_ppa/sample_green_ppa.html">Optimally supplying a minimum share of green energy</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Marginal costs - basic concept and example</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#Some-prerequisites">Some prerequisites</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Set-up-portfolio">Set up portfolio</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Perform-the-optimization">Perform the optimization</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Create-charts-and-interpret-the-results">Create charts and interpret the results</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Marginal-costs-and-duals-in-linear-programs">Marginal costs and duals in linear programs</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#Set-up-portfolio">Set up portfolio</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Perform-the-optimization">Perform the optimization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Create-charts-and-interpret-the-results">Create charts and interpret the results</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Marginal-costs-and-duals-in-linear-programs">Marginal costs and duals in linear programs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../order_book/order_book_battery.html">Discrete supply decisions - example battery in continuous intraday markets</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#multi-commodity-optimization">Multi commodity optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#split-optimization-to-speed-up-large-problems">Split optimization (to speed up large problems)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#mixing-long-term-e-g-seasonal-and-short-term-storages-e-g-battery">Mixing long-term (e.g. seasonal) and short-term storages (e.g. battery)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#combined-heat-and-power">Combined Heat and Power</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#battery-optimization-against-an-order-book">Battery optimization against an order book</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#stochastic-linear-programs">Stochastic Linear Programs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#robust-optimization">Robust optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#parameter-handling">Parameter handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#reserve-marketing">Reserve marketing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#uncertainty">Uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#large-problems">Large problems</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../eao.html">EAO package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ci.html">Continuous integration and testing</a></li>
 </ul>
 
         </div>
@@ -110,11 +104,10 @@
 <h1>Marginal costs - basic concept and example<a class="headerlink" href="#Marginal-costs---basic-concept-and-example" title="Link to this heading"></a></h1>
 <p>In this sample, we illustrate the concept of marginal costs. We use a very simple portfolio of generation assets that are used to cover a given load. The marginal costs of the portfolio indicate at which prices it would be valuable to buy or sell electricity into / out of the portfolio.</p>
 <p>While the example portfolio is simple, the concept is valid for any other case of more complex portfolio or asset</p>
-</section>
 <section id="Some-prerequisites">
-<h1>Some prerequisites<a class="headerlink" href="#Some-prerequisites" title="Link to this heading"></a></h1>
+<h2>Some prerequisites<a class="headerlink" href="#Some-prerequisites" title="Link to this heading"></a></h2>
 <section id="Basic-definitions">
-<h2>Basic definitions<a class="headerlink" href="#Basic-definitions" title="Link to this heading"></a></h2>
+<h3>Basic definitions<a class="headerlink" href="#Basic-definitions" title="Link to this heading"></a></h3>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
 </pre></div>
@@ -131,7 +124,7 @@
 </div>
 </section>
 <section id="Parameter-setting">
-<h2>Parameter setting<a class="headerlink" href="#Parameter-setting" title="Link to this heading"></a></h2>
+<h3>Parameter setting<a class="headerlink" href="#Parameter-setting" title="Link to this heading"></a></h3>
 <p>Defining timegrid and main portfolio settings. Note that we do not explain the setup in detail. Please refer to the basic samples to understand the concepts and parameters</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[8]:
@@ -153,7 +146,7 @@
 </section>
 </section>
 <section id="Set-up-portfolio">
-<h1>Set up portfolio<a class="headerlink" href="#Set-up-portfolio" title="Link to this heading"></a></h1>
+<h2>Set up portfolio<a class="headerlink" href="#Set-up-portfolio" title="Link to this heading"></a></h2>
 <ol class="arabic simple">
 <li><p>a given load to cover</p></li>
 <li><p>generation assets with different production costs</p></li>
@@ -175,7 +168,7 @@
 </div>
 </section>
 <section id="Perform-the-optimization">
-<h1>Perform the optimization<a class="headerlink" href="#Perform-the-optimization" title="Link to this heading"></a></h1>
+<h2>Perform the optimization<a class="headerlink" href="#Perform-the-optimization" title="Link to this heading"></a></h2>
 <p>Setting up the optimization provlem ans solving. Note that in this setup no (market) prices are needed to solve the problem, as we try to cover the load at minimal costs</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
@@ -201,7 +194,7 @@
 </div>
 </section>
 <section id="Create-charts-and-interpret-the-results">
-<h1>Create charts and interpret the results<a class="headerlink" href="#Create-charts-and-interpret-the-results" title="Link to this heading"></a></h1>
+<h2>Create charts and interpret the results<a class="headerlink" href="#Create-charts-and-interpret-the-results" title="Link to this heading"></a></h2>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[12]:
 </pre></div>
@@ -231,10 +224,11 @@
 <p>Right figure: The marginal costs are determined by the most expensive asset needed.</p>
 </section>
 <section id="Marginal-costs-and-duals-in-linear-programs">
-<h1>Marginal costs and duals in linear programs<a class="headerlink" href="#Marginal-costs-and-duals-in-linear-programs" title="Link to this heading"></a></h1>
+<h2>Marginal costs and duals in linear programs<a class="headerlink" href="#Marginal-costs-and-duals-in-linear-programs" title="Link to this heading"></a></h2>
 <p>The marginal cost for each node is given by the dual of the corresponding nodal restriction. Intuitively, it reflects the change in value of the portfolio as at the node we have an infinitesimal extra amount of the commodity available.</p>
 <p>In this simple case, the marginal costs are just the production costs of the most expensive asset needed. However, the concept applies directly to any other and more complex portfolio of assets.</p>
 <p>Once more nodes are used in the portfolio, nodal prices may be different if there are transport bottlenecks.</p>
+</section>
 </section>
 
 

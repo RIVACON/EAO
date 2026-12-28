@@ -24,8 +24,8 @@
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="EAO package" href="../../eao.html" />
-    <link rel="prev" title="Robust optimization - example with szenario analysis" href="../robust_optimization/robust_optimization_szenarios.html" /> 
+    <link rel="next" title="Combined Heat and Power" href="../combined_heat_power/chp_sample.html" />
+    <link rel="prev" title="EAO - easy and straight forward optimization of energy setups" href="../grid%20and%20battery/battery_own_consumption.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -51,33 +51,25 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="../../samples.html">Samples</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#simple-start-optimizing-power-consumption-with-battery-pv">Simple start: Optimizing power consumption with battery &amp; PV</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#illustration-small-power-and-heat-network-in-german">Illustration: Small power and heat network (in German)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#handling-large-problems">Handling large problems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#green-ppa-and-structured-downstream-contract">Green PPA and structured downstream contract</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#marginal-costs-in-portfolio-optimization">Marginal costs in portfolio optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#multi-commodity-optimization">Multi commodity optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#split-optimization-to-speed-up-large-problems">Split optimization (to speed up large problems)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#mixing-long-term-e-g-seasonal-and-short-term-storages-e-g-battery">Mixing long-term (e.g. seasonal) and short-term storages (e.g. battery)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#combined-heat-and-power">Combined Heat and Power</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#battery-optimization-against-an-order-book">Battery optimization against an order book</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#stochastic-linear-programs">Stochastic Linear Programs</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#robust-optimization">Robust optimization</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#parameter-handling">Parameter handling</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#getting-started">Getting started</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="../grid%20and%20battery/battery_own_consumption.html">EAO - easy and straight forward optimization of energy setups</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">Parameter management</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#Some-prerequisites-&amp;-basic-definitions">Some prerequisites &amp; basic definitions</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#Load-sample-portfolio-(and-the-timegrid)">Load sample portfolio (and the timegrid)</a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="#Looking-at-parameters-and-setting-them-to-new-values">Looking at parameters and setting them to new values</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Sample:-Looping-different-parameters">Sample: Looping different parameters</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Looking-at-parameters-and-setting-them-to-new-values">Looking at parameters and setting them to new values</a></li>
 </ul>
 </li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#assets-and-portfolios">Assets and portfolios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#contracts-and-markets">Contracts and markets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#reserve-marketing">Reserve marketing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#uncertainty">Uncertainty</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#large-problems">Large problems</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../eao.html">EAO package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ci.html">Continuous integration and testing</a></li>
 </ul>
 
         </div>
@@ -109,7 +101,7 @@
 <h1>Parameter management<a class="headerlink" href="#Parameter-management" title="Link to this heading"></a></h1>
 <section id="Some-prerequisites-&amp;-basic-definitions">
 <h2>Some prerequisites &amp; basic definitions<a class="headerlink" href="#Some-prerequisites-&-basic-definitions" title="Link to this heading"></a></h2>
-<div class="nbinput nblast docutils container">
+<div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
 </div>
@@ -121,6 +113,15 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 </pre></div>
 </div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+/tmp/ipykernel_3905/1534062679.py:4: Pandas4Warning: The &#39;mode.chained_assignment&#39; option is deprecated. It has had no effect since pandas 3.0, which removed the SettingWithCopyWarning it controlled. Chained assignment now emits a ChainedAssignmentError warning instead; use warnings.filterwarnings with category=ChainedAssignmentError to silence or escalate it. This option will be removed in pandas 4.0.
+  pd.set_option(&#34;mode.chained_assignment&#34;, None)
+</pre></div></div>
 </div>
 </section>
 <section id="Load-sample-portfolio-(and-the-timegrid)">
@@ -145,9 +146,8 @@
 </div>
 <p>As we can see. the portfolio is a simple setup with a sourcing possibility and two sales contracts at two locations. For flexibility there is a storage (which we will manipulate in the following).</p>
 </section>
-</section>
 <section id="Looking-at-parameters-and-setting-them-to-new-values">
-<h1>Looking at parameters and setting them to new values<a class="headerlink" href="#Looking-at-parameters-and-setting-them-to-new-values" title="Link to this heading"></a></h1>
+<h2>Looking at parameters and setting them to new values<a class="headerlink" href="#Looking-at-parameters-and-setting-them-to-new-values" title="Link to this heading"></a></h2>
 <p>As the next step we look at the parameters that define the portfolio. To this end, EAO provides three routines:</p>
 <ul class="simple">
 <li><p>eao.io.get_params_tree - to retrieve parameters as a dict and the paths to the parameters. To be used mainly with assets &amp; portfolios</p></li>
@@ -451,7 +451,7 @@ Not possible
 </pre></div></div>
 </div>
 <section id="Sample:-Looping-different-parameters">
-<h2>Sample: Looping different parameters<a class="headerlink" href="#Sample:-Looping-different-parameters" title="Link to this heading"></a></h2>
+<h3>Sample: Looping different parameters<a class="headerlink" href="#Sample:-Looping-different-parameters" title="Link to this heading"></a></h3>
 <p>Here we do a simple loop on the storage size to demonstrate how to manipulate parameters for parameter studies or how to react to live data</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[10]:
@@ -520,6 +520,7 @@ MWh
 </div>
 </div>
 <p>This is just for demonstration purpose. However - neat to see how the value add of extra storage size decreases.</p>
+</section>
 </section>
 </section>
 

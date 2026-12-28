@@ -25,7 +25,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Robust optimization - example with szenario analysis" href="../robust_optimization/robust_optimization_szenarios.html" />
-    <link rel="prev" title="Discrete supply decisions - example battery in continuous intraday markets" href="../order_book/order_book_battery.html" /> 
+    <link rel="prev" title="Battery with FCR: one week with 4h products" href="../reserve/sample_battery_fcr_week.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -51,38 +51,27 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
 <li class="toctree-l1 current"><a class="reference internal" href="../../samples.html">Samples</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#simple-start-optimizing-power-consumption-with-battery-pv">Simple start: Optimizing power consumption with battery &amp; PV</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#illustration-small-power-and-heat-network-in-german">Illustration: Small power and heat network (in German)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#handling-large-problems">Handling large problems</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#green-ppa-and-structured-downstream-contract">Green PPA and structured downstream contract</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#marginal-costs-in-portfolio-optimization">Marginal costs in portfolio optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#multi-commodity-optimization">Multi commodity optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#split-optimization-to-speed-up-large-problems">Split optimization (to speed up large problems)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#mixing-long-term-e-g-seasonal-and-short-term-storages-e-g-battery">Mixing long-term (e.g. seasonal) and short-term storages (e.g. battery)</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#combined-heat-and-power">Combined Heat and Power</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#battery-optimization-against-an-order-book">Battery optimization against an order book</a></li>
-<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#stochastic-linear-programs">Stochastic Linear Programs</a><ul class="current">
-<li class="toctree-l3 current"><a class="current reference internal" href="#">Stochastic linear program (SLP) to take into account uncertainty</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Some-prerequisites">Some prerequisites</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Basics">Basics</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Parameter-setting">Parameter setting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#getting-started">Getting started</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#assets-and-portfolios">Assets and portfolios</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#contracts-and-markets">Contracts and markets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#reserve-marketing">Reserve marketing</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../../samples.html#uncertainty">Uncertainty</a><ul class="current">
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Stochastic linear program (SLP) to take into account uncertainty</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#Some-prerequisites">Some prerequisites</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Set-up-portfolio">Set up portfolio</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Perform-the-optimization">Perform the optimization</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Create-charts-and-interpret-the-results">Create charts and interpret the results</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#Backtesting:-SLP-vs.-hard-optimization">Backtesting: SLP vs. hard optimization</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#Set-up-portfolio">Set up portfolio</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Perform-the-optimization">Perform the optimization</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#Create-charts-and-interpret-the-results">Create charts and interpret the results</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#Interpretation">Interpretation</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#Two-stage-vs.-multi-stage-problem:">Two-stage vs. multi-stage problem:</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../robust_optimization/robust_optimization_szenarios.html">Robust optimization - example with szenario analysis</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#Backtesting:-SLP-vs.-hard-optimization">Backtesting: SLP vs. hard optimization</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#robust-optimization">Robust optimization</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../../samples.html#parameter-handling">Parameter handling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../samples.html#large-problems">Large problems</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../eao.html">EAO package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../ci.html">Continuous integration and testing</a></li>
 </ul>
 
         </div>
@@ -113,11 +102,10 @@
   <section id="Stochastic-linear-program-(SLP)-to-take-into-account-uncertainty">
 <h1>Stochastic linear program (SLP) to take into account uncertainty<a class="headerlink" href="#Stochastic-linear-program-(SLP)-to-take-into-account-uncertainty" title="Link to this heading"></a></h1>
 <p>In this sample we illustrate the usage of SLP for energy portfolios. Our demonstration implements a two-stage problem for a simple portfolio. It may be extended to any portfolio.</p>
-</section>
 <section id="Some-prerequisites">
-<h1>Some prerequisites<a class="headerlink" href="#Some-prerequisites" title="Link to this heading"></a></h1>
+<h2>Some prerequisites<a class="headerlink" href="#Some-prerequisites" title="Link to this heading"></a></h2>
 <section id="Basics">
-<h2>Basics<a class="headerlink" href="#Basics" title="Link to this heading"></a></h2>
+<h3>Basics<a class="headerlink" href="#Basics" title="Link to this heading"></a></h3>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
 </pre></div>
@@ -134,7 +122,7 @@
 </div>
 </section>
 <section id="Parameter-setting">
-<h2>Parameter setting<a class="headerlink" href="#Parameter-setting" title="Link to this heading"></a></h2>
+<h3>Parameter setting<a class="headerlink" href="#Parameter-setting" title="Link to this heading"></a></h3>
 <p>Defining timegrid and main portfolio settings as well as settings for SLP. Note that we do not explain the setup in detail. Please refer to the basic samples to understand the concepts and parameters</p>
 <p>For the SLP part we define the number of samples to be used. Using the parameter ‘sigma’ we can adjust uncertainty in price samples. The parameter ‘start_future’ defines the transition between the two stages of the SLP - present and future. In the two-stage setup we determine the optimal steps in the present given an uncertain future</p>
 <div class="nbinput nblast docutils container">
@@ -152,7 +140,7 @@
 </section>
 </section>
 <section id="Set-up-portfolio">
-<h1>Set up portfolio<a class="headerlink" href="#Set-up-portfolio" title="Link to this heading"></a></h1>
+<h2>Set up portfolio<a class="headerlink" href="#Set-up-portfolio" title="Link to this heading"></a></h2>
 <ol class="arabic simple">
 <li><p>defining the assets of the portfolio (here a battery and a market with uncertain prices)</p></li>
 <li><p>definition of how prices are sampled</p></li>
@@ -210,7 +198,7 @@
 </div>
 </section>
 <section id="Perform-the-optimization">
-<h1>Perform the optimization<a class="headerlink" href="#Perform-the-optimization" title="Link to this heading"></a></h1>
+<h2>Perform the optimization<a class="headerlink" href="#Perform-the-optimization" title="Link to this heading"></a></h2>
 <p>For comparison we perform a deterministic optimization on the ‘mean price’ and an SLP on given samples for the future</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[5]:
@@ -229,7 +217,7 @@
 </div>
 </section>
 <section id="Create-charts-and-interpret-the-results">
-<h1>Create charts and interpret the results<a class="headerlink" href="#Create-charts-and-interpret-the-results" title="Link to this heading"></a></h1>
+<h2>Create charts and interpret the results<a class="headerlink" href="#Create-charts-and-interpret-the-results" title="Link to this heading"></a></h2>
 <div class="nbinput docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[6]:
 </pre></div>
@@ -272,18 +260,18 @@
 </div>
 </div>
 <section id="Interpretation">
-<h2>Interpretation<a class="headerlink" href="#Interpretation" title="Link to this heading"></a></h2>
+<h3>Interpretation<a class="headerlink" href="#Interpretation" title="Link to this heading"></a></h3>
 <p>The red line indicates the start of the uncertain future (Jan 3). While for the pending decision (stage 1) prices are certain, for the future (stage 2) we have five price samples that encode the uncertainty. Solutions in this example are relatively similar – but note that the deterministic optimization charges the storage maximally until Jan 03 as future prices are higher than present prices. Since uncertainty is high, the SLP solution starts discharching earlier, as future prices may be higher
 today but are uncertain.</p>
 </section>
 <section id="Two-stage-vs.-multi-stage-problem:">
-<h2>Two-stage vs. multi-stage problem:<a class="headerlink" href="#Two-stage-vs.-multi-stage-problem:" title="Link to this heading"></a></h2>
+<h3>Two-stage vs. multi-stage problem:<a class="headerlink" href="#Two-stage-vs.-multi-stage-problem:" title="Link to this heading"></a></h3>
 <p>In our implementation we provide a formulation of a two-stage SLP generically for any portfolio structure. For the two-stage case problems can typically be handled and often already provide a good appoximation. For the multi-stage case we believe that it will be necessary to resort to numerical approximations, strategies that are specific to the given portfolio or others such as methods from machine learning. Providing a solution to the SLP for a relevant problem class could be a valuable
 research thread for further work.</p>
 </section>
 </section>
 <section id="Backtesting:-SLP-vs.-hard-optimization">
-<h1>Backtesting: SLP vs. hard optimization<a class="headerlink" href="#Backtesting:-SLP-vs.-hard-optimization" title="Link to this heading"></a></h1>
+<h2>Backtesting: SLP vs. hard optimization<a class="headerlink" href="#Backtesting:-SLP-vs.-hard-optimization" title="Link to this heading"></a></h2>
 <p>We’re backtesting the decisions of the hard and SLP decision by sampling over future price outcomes. Naturally, this backtest is more of an illustration for this specific example.</p>
 <div class="nbinput nblast docutils container">
 <div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[7]:
@@ -356,6 +344,7 @@ Variance portfolio value SLP optimization: 497.74
 </div>
 </div>
 <p>The comparison shows only relatively small differences in the value. However, this was to be expected, since hard and SLP decisions only differed in a small timeframe for the immediate future. Variances differ more significantly, as also the histograms show.</p>
+</section>
 </section>
 
 
