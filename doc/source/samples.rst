@@ -1,8 +1,6 @@
 Samples
 ================================
 
-The power and heat network sample is in German.
-
 Getting started
 ---------------
 
