@@ -1,3 +1,5 @@
+[![Tests and notebook samples](https://github.com/RIVACON/EAO/actions/workflows/unittests_notebooks_no_badges.yml/badge.svg?branch=develop)](https://github.com/RIVACON/EAO/actions/workflows/unittests_notebooks_no_badges.yml?query=branch%3Adevelop)
+[![Documentation build and deploy](https://github.com/RIVACON/EAO/actions/workflows/makedocs.yml/badge.svg?branch=main)](https://github.com/RIVACON/EAO/actions/workflows/makedocs.yml?query=branch%3Amain)
 ![Test Success](https://github.com/RIVACON/EAO/blob/gh-pages/badges/tests-badge.svg)
 ![Notebooks](https://github.com/RIVACON/EAO/blob/gh-pages/badges/notebook-badge.svg)
 ![Test Coverage](https://github.com/RIVACON/EAO/blob/gh-pages/badges/coverage-badge.svg)
@@ -17,6 +19,7 @@ We found that the approach is useful for modeling very different problem setting
 
 Further information:
  - documentation along with several sample notebooks: [`EAO documentation`](https://RIVACON.github.io/EAO) 
+ - CI checks and local test instructions: [`CI and testing`](doc/source/ci.rst)
  - extensive technical report: [`Report`](doc/source/EnergyAssetOptimization_White_Paper.pdf)
 
 Please feel free to contact us if you have questions or if you are interested in using EAO: [`Contact`](https://rivacon.com/kontakt/)

@@ -77,6 +77,7 @@ We are using CVXPY as an interface to LP / MIP solvers. See `CVXPY on GitHub <ht
 
    samples
    eao
+   ci
    
 
 

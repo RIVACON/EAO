@@ -1,8 +1,12 @@
-name: Unittests_Notebooks_NoBadges [push dev, manual]
+name: Tests and notebook samples
 
 on:
   push:
     branches:
+      - develop
+  pull_request:
+    branches:
+      - main
       - develop
   workflow_dispatch:
 
@@ -27,12 +31,6 @@ jobs:
 
       - name: Create fresh Conda environment
         run: conda env create --file environment.yml
-
-      - name: Install SCIP runtime
-        run: conda install --yes --name eao_env --channel conda-forge scip pyscipopt
-
-      - name: Verify PySCIPOpt import
-        run: conda run --no-capture-output --name eao_env python -c "import pyscipopt"
 
       - name: Run tests and coverage...
         id: run_tests_and_coverage
