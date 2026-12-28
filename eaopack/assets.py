@@ -26,6 +26,8 @@ from eaopack.assets_structured import StructuredAsset, LinkedAsset
 
 from eaopack.assets_decentral_power import RenewableAsset, Battery
 
+from eaopack.assets_reserve import ReserveLink, ReserveBattery
+
 try:
     # possibility to add non-public implementations for assets
     from eaopack.assets_private import *

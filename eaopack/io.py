@@ -106,6 +106,7 @@ def extract_output(
                 I = (
                     (op.mapping["asset"] == a.name)
                     & (op.mapping["type"] == "d")
+                    & op.mapping["var_name"].isin(["disp", "disp_in", "disp_out"])
                     # & (op.mapping["node"] == a.nodes[0].name)   ### no node filter required - storage only with one node
                 )
                 my_mapping = op.mapping.loc[I, :]
@@ -182,7 +183,8 @@ def extract_output(
                         and ("end" in getattr(a, key).keys())
                         and ("values" in getattr(a, key).keys())
                     ):
-                        vals = a.make_vector(getattr(a, key))
+                        # full grid: an asset with coarser freq leaves a shorter restricted grid
+                        vals = a.make_vector(getattr(a, key), full_timegrid=True)
                         duals["input data (from dict): " + key] = vals
 
         # In case the result comes from an SLP, we cannot sum up the dispatch across samples.
