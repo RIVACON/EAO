@@ -51,7 +51,6 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Continuous integration and testing</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#workflow-overview">Workflow overview</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#run-checks-locally">Run checks locally</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#pipeline-improvements">Pipeline improvements</a></li>
 </ul>
 </li>
 </ul>
@@ -140,25 +139,6 @@ python<span class="w"> </span>-m<span class="w"> </span>ipykernel<span class="w"
 python<span class="w"> </span>doc/source/samples/run_notebook_samples.py
 </pre></div>
 </div>
-</section>
-<section id="pipeline-improvements">
-<h2>Pipeline improvements<a class="headerlink" href="#pipeline-improvements" title="Link to this heading"></a></h2>
-<p>The following changes would make the pipeline easier to maintain and faster to
-diagnose:</p>
-<ul class="simple">
-<li><p>Consolidate the overlapping manual and badge-generating pytest workflows so
-there is one canonical unit-test job and one source of test status.</p></li>
-<li><p>Separate pull-request documentation validation from deployment. Build Sphinx
-without writing to <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> on pull requests, then deploy only from
-<code class="docutils literal notranslate"><span class="pre">main</span></code>.</p></li>
-<li><p>Pin the Python version, Conda setup version, and documentation dependencies;
-avoid <code class="docutils literal notranslate"><span class="pre">latest</span></code> and automatic Conda updates so failures are reproducible.</p></li>
-<li><p>Cache Conda packages and separate fast unit tests from notebook execution so
-test failures surface quickly while notebook checks remain visible.</p></li>
-<li><p>Use least-privilege workflow permissions and a dedicated deployment action
-instead of embedding <code class="docutils literal notranslate"><span class="pre">GITHUB_TOKEN</span></code> in a clone URL. Publish packages through
-PyPI trusted publishing when repository configuration supports it.</p></li>
-</ul>
 </section>
 </section>
 

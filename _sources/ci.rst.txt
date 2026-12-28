@@ -53,22 +53,3 @@ To run the full test suite with coverage and execute the notebook samples:
    python -m ipykernel install --user --name=eao_env
    export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
    python doc/source/samples/run_notebook_samples.py
-
-Pipeline improvements
----------------------
-
-The following changes would make the pipeline easier to maintain and faster to
-diagnose:
-
-* Consolidate the overlapping manual and badge-generating pytest workflows so
-  there is one canonical unit-test job and one source of test status.
-* Separate pull-request documentation validation from deployment. Build Sphinx
-  without writing to ``gh-pages`` on pull requests, then deploy only from
-  ``main``.
-* Pin the Python version, Conda setup version, and documentation dependencies;
-  avoid ``latest`` and automatic Conda updates so failures are reproducible.
-* Cache Conda packages and separate fast unit tests from notebook execution so
-  test failures surface quickly while notebook checks remain visible.
-* Use least-privilege workflow permissions and a dedicated deployment action
-  instead of embedding ``GITHUB_TOKEN`` in a clone URL. Publish packages through
-  PyPI trusted publishing when repository configuration supports it.
