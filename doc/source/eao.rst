@@ -2,6 +2,28 @@ EAO package
 ================================
 
 
+Which asset for what?
+------------------------------------
+
+All assets are available via ``eaopack.assets``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - You want to model
+     - Start with
+   * - buying or selling a commodity
+     - ``SimpleContract``, ``Contract``
+   * - transport or conversion between nodes
+     - ``Transport``
+   * - storage
+     - ``Storage``, ``Battery``
+   * - power plants and CHP
+     - ``Plant``, ``CHPAsset``
+   * - reserve marketing (e.g. FCR, aFRR)
+     - ``ReserveLink``, ``ReserveBattery``
+
 Assets
 ------------------------------------
 collecting all assets from various submodules
@@ -43,6 +65,15 @@ Decentral power assets
 available via eaopack.assets
 
 .. automodule:: eaopack.assets_decentral_power
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Reserve assets
+------------------------------------
+reserve capacity (FCR, aFRR) alongside energy, available via eaopack.assets
+
+.. automodule:: eaopack.assets_reserve
    :members:
    :undoc-members:
    :show-inheritance:
