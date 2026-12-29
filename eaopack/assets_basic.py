@@ -2302,6 +2302,7 @@ class OrderBook(Asset):
         l = np.zeros(n)
         u = np.ones(n)
         c = np.zeros(n)  # filled in loop
+        mappings = []  # collect and concat once
         for iO in range(0, len(self.orders["start"])):
             mys = self.orders["start"][iO]
             mye = self.orders["end"][iO]
@@ -2313,6 +2314,8 @@ class OrderBook(Asset):
             c[iO] = (
                 myc * sum(dt[myI] * discount_factors[myI]) * myp
             )  # sign (buy/sell in price as exec [0,1])
+            if costs_only:
+                continue
             mymap = pd.DataFrame()
             mymap["time_step"] = I[myI]  # order valid here
             mymap["disp_factor"] = (
@@ -2320,14 +2323,12 @@ class OrderBook(Asset):
             )  # order exec [0,1], effect capa incl. sign buy/sell
             mymap["var_name"] = iO
             mymap.index = mymap["var_name"].values
-            if len(mapping) == 0:
-                mapping = mymap.copy()
-            else:
-                mapping = pd.concat([mapping, mymap.copy()])
-            pass
+            mappings.append(mymap)
         # shortcut if only costs required
         if costs_only:
             return c
+        if mappings:
+            mapping = pd.concat(mappings)
         # common entries
         mapping["asset"] = self.name
         mapping["type"] = "d"  # dispatch variable
