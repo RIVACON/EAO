@@ -235,13 +235,15 @@ class LinkedAsset(StructuredAsset):
                 condition = condition & (op.mapping["node"].isnull())
             return op.mapping.loc[condition, "time_step"]
 
+        # filter mapping by variable name and node only once per variable (upfront),
+        # so that the loop only needs to compare time steps
         steps1 = get_time_steps(
             self.variable1_name + "__" + self.asset1.name, self.node1_name
         )
         steps2 = get_time_steps(
             self.variable2_name + "__" + self.asset2.name, self.node2
         )
-        new_rows = []
+        new_rows = []  # collect new restrictions, stack onto A once at the end
         for t in range(self.timegrid.restricted.T):
             I1_t = steps1.index[steps1 == t]
             for i in np.arange(-time_back, time_forward + 1):

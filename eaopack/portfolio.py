@@ -220,6 +220,9 @@ class Portfolio:
             my_skip_nodes,
             n_vars,
         )
+        # A is a list of blocks: an empty starter block and one per asset with restrictions.
+        # vstack needs a flat sequence of matrices, thus unpack the list (*A) next to the
+        # nodal restrictions. Stacking only once avoids copying the growing matrix per asset
         A = sp.vstack(
             (
                 *A,
