@@ -226,15 +226,24 @@ class LinkedAsset(StructuredAsset):
             self.asset2_time_already_running, "asset2_time_already_running"
         )
 
-        for t in range(self.timegrid.restricted.T):
-            condition = (
-                op.mapping["var_name"] == self.variable1_name + "__" + self.asset1.name
-            ) & (op.mapping["time_step"] == t)
-            if self.node1_name is not None:
-                condition = condition & (op.mapping["node"] == self.node1_name)
+        def get_time_steps(var_name, node):
+            """time steps of given variable; index refers to variables"""
+            condition = op.mapping["var_name"] == var_name
+            if node is not None:
+                condition = condition & (op.mapping["node"] == node)
             else:
                 condition = condition & (op.mapping["node"].isnull())
-            I1_t = op.mapping.index[condition]
+            return op.mapping.loc[condition, "time_step"]
+
+        steps1 = get_time_steps(
+            self.variable1_name + "__" + self.asset1.name, self.node1_name
+        )
+        steps2 = get_time_steps(
+            self.variable2_name + "__" + self.asset2.name, self.node2
+        )
+        new_rows = []
+        for t in range(self.timegrid.restricted.T):
+            I1_t = steps1.index[steps1 == t]
             for i in np.arange(-time_back, time_forward + 1):
                 if i + t < -asset2_time_already_running:
                     # asset2 has not been running long enough, so variable1 of asset1 has to be 0
@@ -242,19 +251,12 @@ class LinkedAsset(StructuredAsset):
                     continue
                 if i + t < 0 or i + t >= self.timegrid.restricted.T:
                     continue
-                condition = (
-                    op.mapping["var_name"]
-                    == self.variable2_name + "__" + self.asset2.name
-                ) & (op.mapping["time_step"] == i + t)
-                if self.node2 is not None:
-                    condition = condition & (op.mapping["node"] == self.node2)
-                else:
-                    condition = condition & (op.mapping["node"].isnull())
-                I2_it = op.mapping.index[condition]
+                I2_it = steps2.index[steps2 == i + t]
                 a = sp.lil_matrix((1, op.A.shape[1]))
                 a[0, I1_t] = 1
                 a[0, I2_it] = -op.u[I1_t]
-                op.A = sp.vstack((op.A, a))
+                new_rows.append(a)
                 op.cType += "U"
                 op.b = np.hstack((op.b, 0))
+        op.A = sp.vstack([op.A] + new_rows)
         return op

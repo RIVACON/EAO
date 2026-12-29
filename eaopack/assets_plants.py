@@ -689,7 +689,7 @@ class CHPAsset(ea.Contract):
             new_map = pd.concat([new_map, initial_map.copy()])
         op.mapping = new_map
         op.A = sp.hstack(
-            [op.A, sp.coo_matrix(conversion_factor_power_heat * op.A.toarray())]
+            [op.A, op.A @ sp.diags(conversion_factor_power_heat)]
         )
 
         # Set lower and upper bounds
@@ -797,15 +797,14 @@ class CHPAsset(ea.Contract):
         A_lower_bounds = sp.lil_matrix((self.n, op.A.shape[1]))
         A_upper_bounds = sp.lil_matrix((self.n, op.A.shape[1]))
         starting_timestep = self.timegrid.restricted.I[0]
+        time_steps = op.mapping["time_step"].values
         for i in range(start, self.n):
-            var = op.mapping.iloc[i]
-
             A_lower_bounds[i, i] = 1
             if self.idx_nodes["heat"] is not None:  # heat note given
                 A_lower_bounds[i, self.heat_idx + i] = conversion_factor_power_heat[i]
             if include_on_variables:
                 A_lower_bounds[
-                    i, self.on_idx + var["time_step"] - starting_timestep
+                    i, self.on_idx + time_steps[i] - starting_timestep
                 ] = -min_cap[i]
 
             A_upper_bounds[i, i] = 1
@@ -813,7 +812,7 @@ class CHPAsset(ea.Contract):
                 A_upper_bounds[i, self.heat_idx + i] = conversion_factor_power_heat[i]
             if include_on_variables:
                 A_upper_bounds[
-                    i, self.on_idx + var["time_step"] - starting_timestep
+                    i, self.on_idx + time_steps[i] - starting_timestep
                 ] = -max_cap[i]
 
             for j in range(start_ramp_time):
@@ -859,14 +858,12 @@ class CHPAsset(ea.Contract):
             A_upper_bounds = sp.lil_matrix((self.n, op.A.shape[1]))
             starting_timestep = self.timegrid.restricted.I[0]
             for i in range(start, self.n):
-                var = op.mapping.iloc[i]
-
                 # A_lower_bounds[i, i] = 1
                 A_lower_bounds[i, self.heat_idx + i] = (
                     1  # conversion_factor_power_heat[i]
                 )
                 A_lower_bounds[
-                    i, self.on_idx + var["time_step"] - starting_timestep
+                    i, self.on_idx + time_steps[i] - starting_timestep
                 ] = -0
 
                 # A_upper_bounds[i, i] = 1
@@ -874,7 +871,7 @@ class CHPAsset(ea.Contract):
                     1  # conversion_factor_power_heat[i]
                 )
                 A_upper_bounds[
-                    i, self.on_idx + var["time_step"] - starting_timestep
+                    i, self.on_idx + time_steps[i] - starting_timestep
                 ] = (-max_cap[i] / conversion_factor_power_heat[i])
 
                 for j in range(start_ramp_time):
@@ -955,22 +952,24 @@ class CHPAsset(ea.Contract):
         """
         # Ramp constraints:
         if ramp is not None:
+            # two rows (lower, upper) per time step
+            T = self.timegrid.restricted.T
+            myA = sp.lil_matrix((2 * (T - 1), op.A.shape[1]))
             for t in range(1, self.timegrid.restricted.T):
                 # Lower Bound
-                a = sp.lil_matrix((1, op.A.shape[1]))
-                a[0, t] = 1
+                row = 2 * (t - 1)
+                myA[row, t] = 1
                 if self.idx_nodes["heat"] is not None:  # heat note given
-                    a[0, self.heat_idx + t] = conversion_factor_power_heat[t]
-                a[0, t - 1] = -1
+                    myA[row, self.heat_idx + t] = conversion_factor_power_heat[t]
+                myA[row, t - 1] = -1
                 if self.idx_nodes["heat"] is not None:  # heat note given
-                    a[0, self.heat_idx + t - 1] = -conversion_factor_power_heat[t]
+                    myA[row, self.heat_idx + t - 1] = -conversion_factor_power_heat[t]
                 if include_on_variables:
-                    a[0, self.on_idx + t - 1] = ramp
+                    myA[row, self.on_idx + t - 1] = ramp
                 for i in range(shutdown_ramp_time):
                     if t + i >= self.timegrid.restricted.T:
                         break
-                    a[0, self.shutdown_idx + t + i] = max_cap[t - 1] - ramp
-                op.A = sp.vstack([op.A, a])
+                    myA[row, self.shutdown_idx + t + i] = max_cap[t - 1] - ramp
                 op.cType += "L"
                 if include_on_variables:
                     op.b = np.hstack([op.b, 0])
@@ -978,15 +977,15 @@ class CHPAsset(ea.Contract):
                     op.b = np.hstack([op.b, -ramp])
 
                 # Upper Bound
-                a = sp.lil_matrix((1, op.A.shape[1]))
-                a[0, t] = 1
+                row += 1
+                myA[row, t] = 1
                 if self.idx_nodes["heat"] is not None:  # heat note given
-                    a[0, self.heat_idx + t] = conversion_factor_power_heat[t]
-                a[0, t - 1] = -1
+                    myA[row, self.heat_idx + t] = conversion_factor_power_heat[t]
+                myA[row, t - 1] = -1
                 if self.idx_nodes["heat"] is not None:  # heat note given
-                    a[0, self.heat_idx + t - 1] = -conversion_factor_power_heat[t]
+                    myA[row, self.heat_idx + t - 1] = -conversion_factor_power_heat[t]
                 if include_on_variables:
-                    a[0, self.on_idx + t] = -ramp
+                    myA[row, self.on_idx + t] = -ramp
                     b_value = 0
                 else:
                     b_value = ramp
@@ -999,10 +998,10 @@ class CHPAsset(ea.Contract):
                             b_value += max_cap[t] - ramp
                             break
                         continue
-                    a[0, self.start_idx + t - i] = ramp - max_cap[t]
-                op.A = sp.vstack([op.A, a])
+                    myA[row, self.start_idx + t - i] = ramp - max_cap[t]
                 op.cType += "U"
                 op.b = np.hstack([op.b, b_value])
+            op.A = sp.vstack([op.A, myA])
 
             # Initial ramp constraint
             a = sp.lil_matrix((1, op.A.shape[1]))
@@ -1115,16 +1114,20 @@ class CHPAsset(ea.Contract):
         """Add constraints to the OptimProblem op that ensure that every time the asset is turned on it remains on
         for at least the minimum runtime."""
         if include_start_variables and min_runtime > 1:
-            for t in range(self.timegrid.restricted.T):
+            T = self.timegrid.restricted.T
+            n_rows = sum(min(t, min_runtime - 1) for t in range(T))
+            myA = sp.lil_matrix((n_rows, op.A.shape[1]))
+            row = 0
+            for t in range(T):
                 for i in range(1, min_runtime):
                     if i > t:
                         continue
-                    a = sp.lil_matrix((1, op.A.shape[1]))
-                    a[0, self.on_idx + t] = 1
-                    a[0, self.start_idx + t - i] = -1
-                    op.A = sp.vstack((op.A, a))
+                    myA[row, self.on_idx + t] = 1
+                    myA[row, self.start_idx + t - i] = -1
+                    row += 1
                     op.cType += "L"
                     op.b = np.hstack((op.b, 0))
+            op.A = sp.vstack((op.A, myA))
 
             # Enforce minimum runtime if asset already on
             if time_already_running > 0 and min_runtime - time_already_running > 0:
@@ -1137,21 +1140,25 @@ class CHPAsset(ea.Contract):
         """Add constraints to the OptimProblem op that ensure that every time the asset is turned off it remains off
         for at least the minimum downtime."""
         if min_downtime > 1:
-            for t in range(self.timegrid.restricted.T):
+            T = self.timegrid.restricted.T
+            n_rows = sum(min(t, min_downtime - 1) for t in range(T))
+            myA = sp.lil_matrix((n_rows, op.A.shape[1]))
+            row = 0
+            for t in range(T):
                 for i in range(1, min_downtime):
                     if i > t:
                         continue
-                    a = sp.lil_matrix((1, op.A.shape[1]))
-                    a[0, self.on_idx + t] = 1
-                    a[0, self.on_idx + t - i] = -1
+                    myA[row, self.on_idx + t] = 1
+                    myA[row, self.on_idx + t - i] = -1
                     if t > i:
-                        a[0, self.on_idx + t - i - 1] = 1
-                    op.A = sp.vstack((op.A, a))
+                        myA[row, self.on_idx + t - i - 1] = 1
+                    row += 1
                     op.cType += "U"
                     if not t > i and time_already_off == 0:
                         op.b = np.hstack((op.b, 0))
                     else:
                         op.b = np.hstack((op.b, 1))
+            op.A = sp.vstack((op.A, myA))
             # Enforce minimum downtime if asset already off
             if time_already_off > 0 and min_downtime - time_already_off > 0:
                 op.u[self.on_idx : self.on_idx + min_downtime - time_already_off] = 0

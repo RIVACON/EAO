@@ -155,26 +155,23 @@ class Asset:
             self:    asset object
             mapping (pd.DataFrame): original mapping
         """
-        mymap = mapping.copy()
-        mapping = pd.DataFrame()
-        # iterate over all rows of orig. mapping (variable --> first minor grid item)
-        # and generate remaining minor grid items
-        for i, r in mymap.iterrows():
-            rr = r.copy()
-            # get index of window
-            i_window = (self.timegrid.restricted.I == r["time_step"]).argmax()
-            I = self.timegrid.restricted.I_minor_in_major[i_window]
-            for my_t in I:
-                rr["time_step"] = int(my_t)
-                weight = (
-                    self.timegrid.dt[r["time_step"]]
-                    / self.timegrid.restricted.dt[i_window]
-                )
-                if "disp_factor" in r:
-                    rr["disp_factor"] = weight * rr["disp_factor"]
-                else:
-                    rr["disp_factor"] = weight
-                mapping = pd.concat([mapping, pd.DataFrame([rr])])  # mapping.append(rr)
+        restr = self.timegrid.restricted
+        major_steps = mapping["time_step"].values.astype("int64")
+        # get index of window for each row, and number of minor grid items therein
+        i_window = np.searchsorted(restr.I, major_steps)
+        minor = [restr.I_minor_in_major[i] for i in i_window]
+        n_minor = np.array([len(m) for m in minor], dtype="int64")
+        weight = self.timegrid.dt[major_steps] / np.asarray(restr.dt)[i_window]
+        weight = np.repeat(weight, n_minor)
+        # repeat each row of orig. mapping for all of its minor grid items
+        mapping = mapping.iloc[np.repeat(np.arange(len(mapping)), n_minor)].copy()
+        mapping["time_step"] = np.concatenate(minor)
+        if "disp_factor" in mapping.columns:
+            # NOTE: weight is applied cumulatively (1st item: weight, 2nd: weight**2, ...)
+            k = np.concatenate([np.arange(1, n + 1) for n in n_minor])
+            mapping["disp_factor"] = mapping["disp_factor"] * weight**k
+        else:
+            mapping["disp_factor"] = weight
         mapping["time_step"] = mapping["time_step"].astype("int64")
         return mapping
 
@@ -1365,7 +1362,7 @@ def define_restr(my_take, my_type, my_n, map, timegrid, node=None):
     """encapsulates the generation of restriction from given min/max take or similar"""
     my_take = timegrid.prep_date_dict(my_take)
     # starting empty, adding rows
-    my_A = sp.lil_matrix((0, my_n))
+    my_A = [sp.lil_matrix((0, my_n))]
     my_b = np.empty(shape=(0))
     my_cType = ""
 
@@ -1376,41 +1373,35 @@ def define_restr(my_take, my_type, my_n, map, timegrid, node=None):
     if "disp_factor" not in map.columns:
         map["disp_factor"] = 1.0
 
+    if node is not None:
+        map = map[map["node"] == node]
+    map_steps = map["time_step"].values
+    tp = timegrid.restricted.timepoints
+
     for s, e, v in zip(my_take["start"], my_take["end"], my_take["values"]):
-        I = []  # collect indices of rows that match
-        for i, t in enumerate(timegrid.restricted.timepoints):
-            if (s <= t) and (e > t):
-                if node is None:
-                    I.extend(
-                        map.index[
-                            map["time_step"] == timegrid.restricted.I[i]
-                        ].to_list()
-                    )
-                else:
-                    I.extend(
-                        map.index[
-                            (map["time_step"] == timegrid.restricted.I[i])
-                            & (map["node"] == node)
-                        ].to_list()
-                    )
+        # rows of the mapping that match
+        steps = timegrid.restricted.I[(tp >= s) & (tp < e)]
+        I = np.flatnonzero(np.isin(map_steps, steps))
         if not len(I) == 0:  # interval could be outside timegrid, then omit restriction
             my_cType += my_type
-            a = sp.lil_matrix((1, my_n))
             # effectively adding all dispatches with corresponding factor in the selected node
             # sum over all rows per variable
-            for my_i in I:  # iterate over rows
-                a[0, map.loc[my_i, "index"]] += map.loc[my_i, "disp_factor"]
+            a = np.bincount(
+                map["index"].values[I],
+                weights=map["disp_factor"].values[I].astype(float),
+                minlength=my_n,
+            )
             # ... with several rows per variable not valid any more:  a[0, map.loc[I, 'index'].values] = map.loc[I, 'disp_factor'].values
-            my_A = sp.vstack((my_A, a))
+            my_A.append(sp.coo_matrix(a.reshape(1, -1)))
             # adjust quantity in case the restr. interval does not fully lie in timegrid
             # length of complete interval scaled down to interval within grid
             my_v = (
                 v
                 / ((e - s) / pd.Timedelta(1, timegrid.main_time_unit))
-                * timegrid.dt[map.loc[I, "time_step"].unique()].sum()
+                * timegrid.dt[np.unique(map_steps[I])].sum()
             )
             my_b = np.hstack((my_b, my_v))
-    return my_A, my_b, my_cType
+    return sp.vstack(my_A), my_b, my_cType
 
 
 class Contract(SimpleContract):

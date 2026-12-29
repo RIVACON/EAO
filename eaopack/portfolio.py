@@ -89,13 +89,13 @@ class Portfolio:
         u = np.array([])
         c = np.array([])
         opt_probs = {}  # dictionary to collect optim. problem for each asset
-        mapping = pd.DataFrame()  # variable mappings collected from assets
+        mappings = []  # variable mappings collected from assets
         for a in self.assets:
             opt_probs[a.name] = a.setup_optim_problem(
                 prices=prices, timegrid=self.timegrid, costs_only=costs_only
             )
             if not costs_only:
-                mapping = pd.concat([mapping, opt_probs[a.name].mapping])
+                mappings.append(opt_probs[a.name].mapping)
                 # add together bounds and costs
                 l = np.concatenate((l, opt_probs[a.name].l), axis=None)
                 u = np.concatenate((u, opt_probs[a.name].u), axis=None)
@@ -107,33 +107,35 @@ class Portfolio:
         n_vars = len(l)  # total number of variables
         n_nodes = len(self.nodes)  # number of nodes
         T = self.timegrid.T  # number of time steps
+        mapping = pd.concat(mappings) if mappings else pd.DataFrame()
         # new index refers to portfolio
         mapping.index.name = None
         mapping.reset_index(inplace=True)
         mapping.rename(columns={"index": "index_assets"}, inplace=True)
         #### mapping may come with several rows per variable
         ## ensure index refers to variables: go through assets and their index, make unique
-        mapping["keys"] = mapping["index_assets"].astype(str) + mapping["asset"].astype(
-            str
-        )
-        idx = pd.DataFrame()
-        idx["keys"] = mapping["keys"].unique()
-        idx.reset_index(inplace=True)
-        mapping = pd.merge(mapping, idx, left_on="keys", right_on="keys", how="left")
-        mapping.drop(columns=["keys"], inplace=True)
-        mapping.set_index("index", inplace=True)
+        # (number by the pair asset & index; a joined string would mix up e.g. assets "1" and "11")
+        mapping.index = mapping.groupby(["asset", "index_assets"], sort=False).ngroup()
+        mapping.index.name = "index"
         ################################################## put together asset restrictions
-        A = sp.lil_matrix((0, n_vars))  # sparse format to incrementally change
+        A = [sp.lil_matrix((0, n_vars))]  # collect blocks, stack once at the end
         b = np.zeros(0)
         cType = ""
         for a in self.assets:
             if not opt_probs[a.name].A is None:
                 n, m = opt_probs[a.name].A.shape
                 ind = mapping.index[mapping["asset"] == a.name].unique()
-                myA = sp.lil_matrix((n, n_vars))
-                myA[:, ind] = opt_probs[a.name].A
+                assert m == len(ind), (
+                    "restrictions and mapping do not match. Asset: " + a.name
+                )
+                # shift columns from asset to portfolio variables
+                myA = sp.coo_matrix(opt_probs[a.name].A)
+                A.append(
+                    sp.coo_matrix(
+                        (myA.data, (myA.row, ind.values[myA.col])), shape=(n, n_vars)
+                    )
+                )
                 opt_probs[a.name].A = None  # free storage
-                A = sp.vstack((A, myA))
                 b = np.hstack((b, opt_probs[a.name].b))
                 cType = cType + opt_probs[a.name].cType
         ################################################## create nodal restriction (flows add to zero)
@@ -159,33 +161,25 @@ class Portfolio:
             n_vars,
         ):
             """Specific function creating nodal restrictions"""
-            map_nodal_restr = np.zeros(map_idx.shape[0])
             n_nodal_restr = 0
-            cols = np.zeros(0)
-            rows = np.zeros(0)
-            vals = np.zeros(0)
+            cols = [np.zeros(0)]
+            rows = [np.zeros(0)]
+            vals = [np.zeros(0)]
             nodal_restr_map_expl = []
+            is_disp = (map_types == "d") & np.isin(map_times, timegrid_I)
             for n in nodes:
                 if (skip_nodes is None) or (not n in skip_nodes):
-                    Inode = (map_types == "d") & (map_nodes == n)
-                    for t in timegrid_I:
-                        # identify variables belonging to this node n and time step t
-                        I = map_times[Inode] == t
-                        if I.sum() > 0:  # only then restriction needed
-                            # myA = sp.lil_matrix((1, n_vars)) # one row only
-                            # myA[0, map_idx[Inode][I]] = map_dispf[Inode][I]
-                            newcols = map_idx[Inode][I]
-                            cols = np.append(cols, newcols)
-                            rows = np.append(
-                                rows, n_nodal_restr * np.ones(len(newcols))
-                            )
-                            vals = np.append(vals, map_dispf[Inode][I])
-                            Itemp = Inode.copy()
-                            Itemp[Itemp] = I
-                            map_nodal_restr[Itemp] = n_nodal_restr
-                            n_nodal_restr += 1
-                            nodal_restr_map_expl.append((t, n))
-                            # A = sp.vstack((A, myA))
+                    # all variables belonging to this node, ordered by time step
+                    Inode = np.flatnonzero(is_disp & (map_nodes == n))
+                    Inode = Inode[np.argsort(map_times[Inode], kind="stable")]
+                    # one restriction for each time step that has variables
+                    times, restr = np.unique(map_times[Inode], return_inverse=True)
+                    cols.append(map_idx[Inode])
+                    rows.append(n_nodal_restr + restr)
+                    vals.append(map_dispf[Inode])
+                    n_nodal_restr += len(times)
+                    nodal_restr_map_expl.extend((t, n) for t in times)
+            cols, rows, vals = map(np.concatenate, (cols, rows, vals))
             return cols, rows, vals, nodal_restr_map_expl, n_nodal_restr
 
         # # easily readable version -  loop
@@ -228,7 +222,7 @@ class Portfolio:
         )
         A = sp.vstack(
             (
-                A,
+                *A,
                 sp.csr_matrix(
                     (vals, (rows.astype(np.int64), cols.astype(np.int64))),
                     shape=(n_nodal_restr, n_vars),
