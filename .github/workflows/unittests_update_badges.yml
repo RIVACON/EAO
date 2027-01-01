@@ -9,49 +9,44 @@ on:
 jobs:
   run-tests:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup Conda
-        uses: conda-incubator/setup-miniconda@v3
+      - name: Setup environment
+        uses: mamba-org/setup-micromamba@v3
         with:
-          auto-update-conda: true
-          miniconda-version: "latest"
-          python-version: "3.13.7"
-          activate-environment: eao_env
           environment-file: environment.yml
-          channels: conda-forge
-          conda-remove-defaults: "true"          
+          environment-name: eao_env
+          init-shell: bash
 
       - name: Run tests and coverage...
         id: run_tests_and_coverage
         continue-on-error: true
         run: |
-          conda init bash
-          source ~/.bashrc
-          conda activate eao_env
-          pytest --cov=. --cov-report=json:coverage.json
+          micromamba run --name eao_env pytest --cov=. --cov-report=json:coverage.json
 
       - name: Check if all tests are successful...
         run: |
-            if [ "${{ steps.run_tests_and_coverage.outcome }}" == "success" ]; then
-              echo '{"status": "passed"}' > test_status.json
-            else
-              echo '{"status": "failed"}' > test_status.json
-            fi
+          if [ "${{ steps.run_tests_and_coverage.outcome }}" == "success" ]; then
+            echo '{"status": "passed"}' > test_status.json
+          else
+            echo '{"status": "failed"}' > test_status.json
+          fi
 
       - name: Badge Creation (test, coverage)
-        run: python .github/badges/generate_cov_and_test_badges.py
-
+        run: micromamba run --name eao_env python .github/badges/generate_cov_and_test_badges.py
 
       - name: Commit Notebook Badge in gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config --global user.name "actions-user"
-          git config --global user.email "actions@github.com"          
+          git config --global user.email "actions@github.com"
           git clone https://x-access-token:${GITHUB_TOKEN}@github.com/RIVACON/EAO.git --branch gh-pages --single-branch gh-pages
           rm -f gh-pages/badges/coverage-badge.svg
           rm -f gh-pages/badges/tests-badge.svg
@@ -67,7 +62,7 @@ jobs:
           git push
           if grep -q "failed" badges/test_status.json; then
             echo "At least one unittest failed."
-            exit 1 
+            exit 1
           else
             echo "All tests were successfull."
             exit 0
