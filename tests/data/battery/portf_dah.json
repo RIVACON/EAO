@@ -24,8 +24,6 @@
                     }
                 }
             ],
-            "periodicity": null,
-            "periodicity_duration": null,
             "price": "dah",
             "start": null,
             "wacc": 0
@@ -66,8 +64,6 @@
                     }
                 }
             ],
-            "periodicity": null,
-            "periodicity_duration": null,
             "price": null,
             "ramp_down": 600.0,
             "ramp_up": 1200.0,

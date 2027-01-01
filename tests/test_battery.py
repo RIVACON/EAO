@@ -394,8 +394,8 @@ class BatteryTest(unittest.TestCase):
                                 }
                             }
                         ],
-                        "periodicity": null,
-                        "periodicity_duration": null,
+                        
+                        
                         "price": "dah",
                         "start": null,
                         "wacc": 0
@@ -432,8 +432,8 @@ class BatteryTest(unittest.TestCase):
                                 }
                             }
                         ],
-                        "periodicity": null,
-                        "periodicity_duration": null,
+                        
+                        
                         "price": null,
                         "size": 400.0,
                         "start": null,
@@ -602,8 +602,8 @@ class BatteryTest(unittest.TestCase):
                                 }
                             }
                         ],
-                        "periodicity": null,
-                        "periodicity_duration": null,
+                        
+                        
                         "price": "dah",
                         "start": null,
                         "wacc": 0
@@ -640,8 +640,8 @@ class BatteryTest(unittest.TestCase):
                                 }
                             }
                         ],
-                        "periodicity": null,
-                        "periodicity_duration": null,
+                        
+                        
                         "price": null,
                         "size": 400.0,
                         "start": null,

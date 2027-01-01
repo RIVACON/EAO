@@ -335,8 +335,6 @@ class Storage(Asset):
         freq: Union[None, str] = None,
         max_cycles_no: Union[None, float] = None,
         max_cycles_freq: str = "D",
-        periodicity: Union[None, str] = None,
-        periodicity_duration: Union[None, str] = None,
     ):
         """Storage asset. A storage has the basic capability to
             (1) take in a commodity within a limited flow rate (capacity)
@@ -380,8 +378,6 @@ class Storage(Asset):
             inflow (float, str, StartEndValueDict, optional): Inflow volumes (flow in each time step. E.g. water inflow in hydro storage). Defaults to 0.
             no_simult_in_out (boolean, optional): Enforce no simultaneous dispatch in/out in case of costs or efficiency!=1. Makes problem MIP. Defaults to False
 
-            periodicity (str, pd freq style): Makes assets behave periodicly with given frequency. Periods are repeated up to freq intervals (defaults to None)
-            periodicity_duration (str, pd freq style): Intervals in which periods repeat (e.g. repeat days ofer whole weeks)  (defaults to None)
             ramp_up (float, StartEndValueDict, str):   Maximum increase of virtual dispatch in flow/main_time_unit (e.g. MW/h). May be time dependent
             ramp_down (float, StartEndValueDict, str): Maximum decrease of virtual dispatch in flow/main_time_unit (e.g. MW/h). May be time dependent
                                                        For ramps up or down: Positive value expected. Defaults to None. First point in time is unrestricted
@@ -436,12 +432,6 @@ class Storage(Asset):
         # self.max_store_duration = max_store_duration
         self.max_cycles_no = max_cycles_no
         self.max_cycles_freq = max_cycles_freq
-        #### periodicity
-        assert not (
-            (periodicity_duration is not None) and (periodicity is None)
-        ), "Cannot have periodicity duration not none and periodicity none"
-        self.periodicity = periodicity
-        self.periodicity_duration = periodicity_duration
         #### ramp
         if isinstance(ramp_up, float):
             assert ramp_up > 0, f"ramp_up must be greater than zero but got {ramp_up}"
@@ -488,7 +478,6 @@ class Storage(Asset):
                 u=np.array([]),
                 cType="",
                 mapping=pd.DataFrame(),
-                timegrid=self.timegrid,
             )
         n = self.timegrid.restricted.T  # moved to Timegrid
         # capacities convert to arrays, adjusting capacity (unit is in vol/h)
@@ -909,9 +898,6 @@ class Storage(Asset):
             b=b,
             cType=cType,
             mapping=mapping,
-            periodic_period_length=self.periodicity,
-            periodic_duration=self.periodicity_duration,
-            timegrid=self.timegrid,
         )
 
     def fill_level(self, optim_problem: OptimProblem, results: Results) -> np.array:
@@ -953,8 +939,6 @@ class SimpleContract(Asset):
         min_cap: Union[float, StartEndValueDict, str] = 0.0,
         max_cap: Union[float, StartEndValueDict, str] = 0.0,
         freq: str = None,
-        periodicity: str = None,
-        periodicity_duration: str = None,
     ):
         """Simple contract: given price and limited capacity in/out. No other constraints
             A simple contract is able to buy or sell (consume/produce) at given prices plus extra costs up to given capacity limits
@@ -983,9 +967,6 @@ class SimpleContract(Asset):
                                                    dict['end']   = array
                                                    dict['values'] = array
                                             str:   refers to column in "prices" data that provides time series to set up OptimProblem (as for "price" below)
-
-            periodicity (str, pd freq style): Makes assets behave periodically with given frequency. Periods are repeated up to freq intervals (defaults to None)
-            periodicity_duration (str, pd freq style): Intervals in which periods repeat (e.g. repeat days over whole weeks)  (defaults to None)
         """
         super(SimpleContract, self).__init__(
             name=name,
@@ -1004,13 +985,6 @@ class SimpleContract(Asset):
         self.max_cap = max_cap
         self.extra_costs = extra_costs
         self.price = price
-
-        #### periodicity
-        assert not (
-            (periodicity_duration is not None) and (periodicity is None)
-        ), "Cannot have periodicity duration not none and periodicity none"
-        self.periodicity = periodicity
-        self.periodicity_duration = periodicity_duration
 
     @abc.abstractmethod
     def setup_optim_problem(
@@ -1145,20 +1119,7 @@ class SimpleContract(Asset):
         # Effectively we concat the mapping for each minor point (one row each)
         if hasattr(self.timegrid.restricted, "I_minor_in_major"):
             mapping = self.__extend_mapping_to_minor_grid__(mapping)
-        # distinction: if not the parent class, ensure periodicity here
-        # else take care in child class
-        if type(self).__name__ == "SimpleContract":
-            return OptimProblem(
-                c=c,
-                l=l,
-                u=u,
-                mapping=mapping,
-                periodic_period_length=self.periodicity,
-                periodic_duration=self.periodicity_duration,
-                timegrid=self.timegrid,
-            )
-        else:
-            return OptimProblem(c=c, l=l, u=u, mapping=mapping)
+        return OptimProblem(c=c, l=l, u=u, mapping=mapping)
 
 
 class Transport(Asset):
@@ -1180,8 +1141,6 @@ class Transport(Asset):
         max_cap: Union[float, StartEndValueDict, str] = 0.0,
         efficiency: Union[float, StartEndValueDict, str] = 1.0,
         freq: str = None,
-        periodicity: str = None,
-        periodicity_duration: str = None,
     ):
         """Transport: Link two nodes, transporting the commodity at given efficiency and costs
 
@@ -1200,8 +1159,6 @@ class Transport(Asset):
             efficiency (float, str, StartEndValueDict): efficiency of transport. May be any positive float. Defaults to 1.
             costs (float, optional): costs for transport. Defaults to None.
 
-            periodicity (str, pd freq style): Makes assets behave periodicly with given frequency. Periods are repeated up to freq intervals (defaults to None)
-            periodicity_duration (str, pd freq style): Intervals in which periods repeat (e.g. repeat days ofer whole weeks)  (defaults to None)
         """
         super(Transport, self).__init__(
             name=name,
@@ -1227,12 +1184,6 @@ class Transport(Asset):
                 "efficiency of transport must be chosen to be positive (" + name + ")"
             )
         self.efficiency = efficiency
-        #### periodicity
-        assert not (
-            (periodicity_duration is not None) and (periodicity is None)
-        ), "Cannot have periodicity duration not none and periodicity none"
-        self.periodicity = periodicity
-        self.periodicity_duration = periodicity_duration
 
     @abc.abstractmethod
     def setup_optim_problem(
@@ -1342,20 +1293,7 @@ class Transport(Asset):
         if hasattr(self.timegrid.restricted, "I_minor_in_major"):
             mapping = self.__extend_mapping_to_minor_grid__(mapping)
         #### return OptimProblem(c = c, l = l, u = u, A = A, b = b, cType = cType, mapping = mapping)
-        # distinction: if not the parent class, ensure periodicity here
-        # else take care in child class
-        if type(self).__name__ == "Transport":
-            return OptimProblem(
-                c=c,
-                l=l,
-                u=u,
-                mapping=mapping,
-                periodic_period_length=self.periodicity,
-                periodic_duration=self.periodicity_duration,
-                timegrid=self.timegrid,
-            )
-        else:
-            return OptimProblem(c=c, l=l, u=u, mapping=mapping)
+        return OptimProblem(c=c, l=l, u=u, mapping=mapping)
 
 
 ########## SimpleContract and Transport extended with minTake and maxTake restrictions
@@ -1430,8 +1368,6 @@ class Contract(SimpleContract):
         min_take: StartEndValueDict = None,
         max_take: StartEndValueDict = None,
         freq: str = None,
-        periodicity: str = None,
-        periodicity_duration: str = None,
         ramp_up: Union[float, StartEndValueDict, str] = None,
         ramp_down: Union[float, StartEndValueDict, str] = None,
     ):
@@ -1472,8 +1408,6 @@ class Contract(SimpleContract):
                                                    dict['values"] = array
                                             str:   refers to column in "prices" data that provides time series to set up OptimProblem (as for "price" below)
 
-            periodicity (str, pd freq style): Makes assets behave periodicly with given frequency. Periods are repeated up to freq intervals (defaults to None)
-            periodicity_duration (str, pd freq style): Intervals in which periods repeat (e.g. repeat days ofer whole weeks)  (defaults to None)
             ramp_up (float, StartEndValueDict, str):   Maximum increase of virtual dispatch in flow/main_time_unit (e.g. MW/h). May be time dependent
             ramp_down (float, StartEndValueDict, str): Maximum decrease of virtual dispatch in flow/main_time_unit (e.g. MW/h). May be time dependent
                                                        For ramps up or down: Positive value expected. Defaults to None. First point in time is unrestricted
@@ -1493,8 +1427,6 @@ class Contract(SimpleContract):
             extra_costs=extra_costs,
             min_cap=min_cap,
             max_cap=max_cap,
-            periodicity=periodicity,
-            periodicity_duration=periodicity_duration,
         )
         if not min_take is None:
             assert isinstance(min_take, dict), (
@@ -1603,12 +1535,6 @@ class Contract(SimpleContract):
                 op.A = sp.vstack((op.A, A))
                 op.b = np.hstack((op.b, b))
                 op.cType = op.cType + cType
-        if self.periodicity is not None:
-            op.__make_periodic__(
-                freq_period=self.periodicity,
-                freq_duration=self.periodicity_duration,
-                timegrid=timegrid,
-            )
 
         if self.ramp_up is None and self.ramp_down is None:
             return op
@@ -1712,8 +1638,6 @@ class MultiCommodityContract(Contract):
         max_take: StartEndValueDict = None,
         factors_commodities: list = [1, 1],
         freq: str = None,
-        periodicity: str = None,
-        periodicity_duration: str = None,
         ramp_up: Union[float, None] = None,
         ramp_down: Union[float, None] = None,
     ):
@@ -1752,8 +1676,6 @@ class MultiCommodityContract(Contract):
                                                    dict['end']   = array
                                                    dict['values"] = array
                                             str:   refers to column in "prices" data that provides time series to set up OptimProblem (as for "price" below)
-            periodicity (str, pd freq style): Makes assets behave periodicly with given frequency. Periods are repeated up to freq intervals (defaults to None)
-            periodicity_duration (str, pd freq style): Intervals in which periods repeat (e.g. repeat days ofer whole weeks)  (defaults to None)
             ramp_up (float): Maximum increase of virtual dispatch. Expected to be positive. Defaults to None. First point in time is unrestricted
             ramp_down (float): Maximum decrease of virtual dispatch. Expected to be positiveDefaults to None. First point in time is unrestricted
 
@@ -1775,8 +1697,6 @@ class MultiCommodityContract(Contract):
             max_cap=max_cap,
             min_take=min_take,
             max_take=max_take,
-            periodicity=periodicity,
-            periodicity_duration=periodicity_duration,
             ramp_up=ramp_up,
             ramp_down=ramp_down,
         )
@@ -1789,11 +1709,6 @@ class MultiCommodityContract(Contract):
                 self.nodes
             ), "number of factors_commodities must equal number of nodes"
         self.factors_commodities = factors_commodities
-
-        # #### periodicity
-        # assert not ((periodicity_duration is not None) and (periodicity is None)), 'Cannot have periodicity duration not none and periodicity none'
-        # self.periodicity          = periodicity
-        # self.periodicity_duration = periodicity_duration
 
     @abc.abstractmethod
     def setup_optim_problem(
@@ -1847,10 +1762,6 @@ class MultiCommodityContract(Contract):
             initial_map["node"] = mynode.name
             new_map = pd.concat([new_map, initial_map.copy()])
         op.mapping = new_map
-        ### periodicity already taken care of by parent Contract
-        # if self.periodicity is not None:
-        #     op.__make_periodic__(freq_period = self.periodicity, freq_duration = self.periodicity_duration, timegrid = timegrid)
-
         return op
 
 
@@ -1875,8 +1786,6 @@ class ExtendedTransport(Transport):
         min_take: StartEndValueDict = None,
         max_take: StartEndValueDict = None,
         freq: str = None,
-        periodicity: str = None,
-        periodicity_duration: str = None,
     ):
         """ExtendedTransport: Link two nodes, transporting the commodity at given efficiency and costs. Extends (simple) Transport
 
@@ -1893,9 +1802,6 @@ class ExtendedTransport(Transport):
             max_cap (float, str, StartEndValueDict) : Minimum flow/capacity for transporting (from node 1 to node 2)
             efficiency (float, str, StartEndValueDict): efficiency of transport. May be any positive float. Defaults to 1.
             costs (float, str, StartEndValueDict): Name of cost vector for transporting. Defaults to None
-
-            periodicity (str, pd freq style): Makes assets behave periodicly with given frequency. Periods are repeated up to freq intervals (defaults to None)
-            periodicity_duration (str, pd freq style): Intervals in which periods repeat (e.g. repeat days ofer whole weeks)  (defaults to None)
 
             min_take (dict, optional): Minimum volume within given period. Defaults to None
             max_take (dict, optional): Maximum volume within given period. Defaults to None
@@ -1920,8 +1826,6 @@ class ExtendedTransport(Transport):
             min_cap=min_cap,
             max_cap=max_cap,
             efficiency=efficiency,
-            periodicity=periodicity,
-            periodicity_duration=periodicity_duration,
         )
         if not min_take is None:
             assert isinstance(min_take, dict), (
@@ -2015,12 +1919,6 @@ class ExtendedTransport(Transport):
                 op.A = sp.vstack((op.A, A))
                 op.b = np.hstack((op.b, b))
                 op.cType = op.cType + cType
-        if self.periodicity is not None:
-            op.__make_periodic__(
-                freq_period=self.periodicity,
-                freq_duration=self.periodicity_duration,
-                timegrid=timegrid,
-            )
         return op
 
 
@@ -2351,4 +2249,4 @@ class OrderBook(Asset):
             # mapping = self.__extend_mapping_to_minor_grid__(mapping)
             raise ValueError("should not happen")
 
-        return OptimProblem(c=c, l=l, u=u, mapping=mapping, timegrid=self.timegrid)
+        return OptimProblem(c=c, l=l, u=u, mapping=mapping)

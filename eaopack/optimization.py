@@ -6,9 +6,6 @@ from typing import Union, List, Dict
 import scipy.sparse as sp
 
 
-from eaopack.basic_classes import Timegrid
-
-
 class Results:
     def __init__(
         self,
@@ -39,9 +36,6 @@ class OptimProblem:
         b: Union[np.ndarray, None] = None,
         cType: Union[str, None] = None,
         mapping: Union[pd.DataFrame, None] = None,
-        timegrid: Union[Timegrid, None] = None,  # needed if periodic
-        periodic_period_length: Union[str, None] = None,
-        periodic_duration: Union[str, None] = None,
         map_nodal_restr: Union[list, None] = None,
     ):
         """Formulated optimization problem. LP problem.
@@ -58,11 +52,6 @@ class OptimProblem:
                                                       Optional. Defaults to None (no restrictions given)
             mapping (pd.DataFrame): Mapping of variables to 'asset', 'node', 'type' ('d' - dispatch and 'i' internal variable) and 'time_step'
             map_nodal_restr (list): Mapping to identify node and timepoint for duals in the solution of the LP
-
-            --- if periodic
-            timegrid (Timegrid)          : timegrid underneath optim problem (defaults to None)
-            periodic_period_length (str) : pandas freq defining the period length (defaults to None)
-            periodic_duration (str)      : pandas freq defining the duration of intervals in which periods are repeated (defaults to None - then duration is inf)
         """
         self.c = c  # cost vector
         self.l = l  # lower bound
@@ -85,192 +74,6 @@ class OptimProblem:
             assert not np.isnan(
                 b.sum()
             ), "nan value in optim problem. Check input data -- b"
-
-        # make periodic
-        if periodic_period_length is not None:
-            assert timegrid is not None, "for periodic optim problem need timegrid"
-            self.__make_periodic__(
-                freq_period=periodic_period_length,
-                freq_duration=periodic_duration,
-                timegrid=timegrid,
-            )
-
-    def __make_periodic__(
-        self, freq_period: str, freq_duration: str, timegrid: Timegrid
-    ):
-        """Make the optimization problem periodic main purpose is to save resources when optimizing
-            granular problems over a long time -- e.g. a year with hourly resolution -- where the
-            finer resolution shows periodic behaviour -- e.g. typical load profiles over the day
-
-            The routine is typically called during init of optim problem
-
-        Args:
-            freq_period (str): [description]
-            freq_duration (str): [description]
-        """
-
-        # (1)  create mapping of timegrid to periodicity intervals #################################
-        #      We create a numbering 0, 1, ... for each period
-        #      and identify duration intervals. In case there's an overlap between periods and durations
-        #      periods are leading. However - best choice are frequencies that don't create this problem
-
-        # disp factor column needed to assign same dispatch to all related time steps
-        if "disp_factor" not in self.mapping.columns:
-            self.mapping["disp_factor"] = 1.0
-        # self.mapping['disp_factor'].fillna(1., inplace = True) # ensure there's a one where not assigned yet  --> warning & deprecation pandas 3.0
-        self.mapping["disp_factor"] = self.mapping["disp_factor"].fillna(
-            1.0
-        )  # ensure there's a one where not assigned yet
-        tp = timegrid.timepoints
-        T = timegrid.T
-        try:
-            periods = pd.date_range(
-                tp[0] - pd.Timedelta(1, freq_period),
-                tp[-1] + pd.Timedelta(1, freq_period),
-                freq=freq_period,
-                tz=timegrid.tz,
-            )
-        except:
-            periods = pd.date_range(
-                tp[0] - pd.Timedelta(freq_period),
-                tp[-1] + pd.Timedelta(freq_period),
-                freq=freq_period,
-                tz=timegrid.tz,
-            )
-        if freq_duration is None:
-            durations = [
-                tp[0],
-                tp[-1] + (tp[-1] - tp[0]),
-            ]  # whole interval - generously extending end
-        else:
-            try:
-                durations = pd.date_range(
-                    tp[0] - pd.Timedelta(1, freq_duration),
-                    tp[-1] + pd.Timedelta(1, freq_duration),
-                    freq=freq_duration,
-                    tz=timegrid.tz,
-                )
-            except:
-                durations = pd.date_range(
-                    tp[0] - pd.Timedelta(freq_duration),
-                    tp[-1] + pd.Timedelta(freq_duration),
-                    freq=freq_duration,
-                    tz=timegrid.tz,
-                )
-        # gave a bit space in case date ranges do not have the same start - deleting now superfluous (early) start
-        if periods[1] <= tp[0]:
-            periods = periods.drop(periods[0])
-        if durations[1] <= tp[0]:
-            durations = durations.drop(durations[0])
-        # assertions - ensure that all periods are of same length
-        d = periods[1:] - periods[0:-1]
-        assert all(d == d[0]), (
-            "Error. All periods must have same length. Not given for chosen frequency "
-            + periods
-        )
-        ### create df that assigns periods and duration intervals to all tp's
-        df = pd.DataFrame(index=timegrid.I)
-        df["dur"] = np.nan
-        df["per"] = np.nan
-        df["sub_per"] = np.nan
-        i_dur = 0
-        i_per = 0
-        i_sub_per = 0
-        # df['dur'].iloc[0] = 0
-        # df['per'].iloc[0] = 0
-        ind_dur = df.columns.get_indexer(["dur"])[0]
-        ind_per = df.columns.get_indexer(["per"])[0]
-        ind_sub_per = df.columns.get_indexer(["sub_per"])[0]
-        df.iloc[0, ind_dur] = 0
-        df.iloc[0, ind_per] = 0
-        for i in range(0, T):
-            if tp[i] >= durations[i_dur]:
-                i_dur += 1
-                # df['dur'].iloc[i] = int(i_dur)
-                df.iloc[i, ind_dur] = int(i_dur)
-            if tp[i] >= periods[i_per]:
-                i_per += 1
-                # df['per'].iloc[i] = int(i_per)
-                df.iloc[i, ind_per] = int(i_per)
-                i_sub_per = 0
-            # df['sub_per'].iloc[i] = int(i_sub_per)
-            df.iloc[i, ind_sub_per] = int(i_sub_per)
-            i_sub_per += 1
-
-        df.ffill(inplace=True)
-        df["per"] = df["per"].astype(int)
-        df["dur"] = df["dur"].astype(int)
-        df["sub_per"] = df["sub_per"].astype(int)
-
-        self.mapping = pd.merge(
-            self.mapping, df, left_on="time_step", right_index=True, how="left"
-        )
-        self.mapping["new_idx"] = self.mapping.index
-        idx = np.asarray(
-            self.mapping.index
-        ).copy()  # get mapping index to change it later on
-        # (2)  loop through each variable-group and group together all #################################
-        #      elements that belong to the same period item
-        all_out = []  # collect all vars to remove
-        for myasset in self.mapping["asset"].unique():
-            for mynode in self.mapping["node"].unique():
-                for mytype in self.mapping["type"].unique():
-                    for myvar in list(self.mapping["var_name"].unique()):
-                        I = (
-                            (self.mapping["asset"] == myasset)
-                            & (self.mapping["node"] == mynode)
-                            & (self.mapping["var_name"] == myvar)
-                            & (self.mapping["type"] == mytype)
-                        )
-                        # loop through durations
-                        for dur in self.mapping.loc[I].dur.unique():
-                            # loop through period steps
-                            for sub_per in self.mapping.loc[
-                                I & (self.mapping["dur"] == dur)
-                            ].sub_per.unique():
-                                II = (
-                                    I
-                                    & (self.mapping["dur"] == dur)
-                                    & (self.mapping["sub_per"] == sub_per)
-                                )
-                                if II.sum() <= 1:
-                                    pass  ##  Nothing to do. There is only one variable
-                                else:
-                                    vars = self.mapping.index[
-                                        II
-                                    ]  # variables to be joined
-                                    leading = vars[0]  # this one to remain
-                                    out = vars[1:]
-                                    all_out += out.to_list()
-                                    # shrink optimization problem
-                                    ####  u, l, c
-                                    # bounds should ideally be equal anyhow. here choose average
-                                    self.l[leading] = self.l[vars].mean()
-                                    self.u[leading] = self.u[vars].mean()
-                                    # leading variable takes joint role - thus summing up costs
-                                    self.c[leading] = self.c[vars].sum()
-                                    #### if given, A (b and cType refer to restrictions)
-                                    # need to add up A elements for vars to be deleted in A elements for leading var
-                                    if self.A is not None:
-                                        self.A = self.A.tolil()
-                                        self.A[:, leading] += self.A[:, out].sum(axis=1)
-                                    # Adjust mapping.
-                                    assert all(
-                                        self.mapping.loc[II, "disp_factor"]
-                                        == self.mapping.loc[II, "disp_factor"].iloc[0]
-                                    ), "periodicity cannot be imposed where disp factors are not identical"
-                                    idx[out] = leading
-                                    self.mapping.loc[out, "new_idx"] = leading
-
-        self.l = np.delete(self.l, all_out)
-        self.u = np.delete(self.u, all_out)
-        self.c = np.delete(self.c, all_out)
-        if self.A is not None:
-            my_idx = self.mapping.index.unique()  # full index
-            my_idx = np.delete(my_idx, all_out)
-            self.A = self.A[:, my_idx]
-        self.mapping.drop(columns=["dur", "per", "sub_per"], inplace=True)
-        self.mapping.set_index("new_idx", inplace=True)
 
     @property
     def is_MIP(self) -> Union[bool, None]:

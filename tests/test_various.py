@@ -47,8 +47,8 @@ class various(unittest.TestCase):
                             }
                         }
                     ],
-                    "periodicity": null,
-                    "periodicity_duration": null,
+                    
+                    
                     "price": null,
                     "size": 100.0,
                     "start": null,
@@ -77,8 +77,8 @@ class various(unittest.TestCase):
                             }
                         }
                     ],
-                    "periodicity": null,
-                    "periodicity_duration": null,
+                    
+                    
                     "price": "price",
                     "start": null,
                     "wacc": 0
@@ -152,8 +152,8 @@ class various(unittest.TestCase):
                             }
                         }
                     ],
-                    "periodicity": null,
-                    "periodicity_duration": null,
+                    
+                    
                     "price": null,
                     "size": 100.0,
                     "start": null,
@@ -182,8 +182,8 @@ class various(unittest.TestCase):
                             }
                         }
                     ],
-                    "periodicity": null,
-                    "periodicity_duration": null,
+                    
+                    
                     "price": "price",
                     "start": null,
                     "wacc": 0
@@ -250,8 +250,8 @@ class various(unittest.TestCase):
                             }
                         }
                     ],
-                    "periodicity": null,
-                    "periodicity_duration": null,
+                    
+                    
                     "price": "price",
                     "size": 100.0,
                     "start": null,
@@ -280,8 +280,8 @@ class various(unittest.TestCase):
                             }
                         }
                     ],
-                    "periodicity": null,
-                    "periodicity_duration": null,
+                    
+                    
                     "price": "price",
                     "start": null,
                     "wacc": 0
@@ -399,8 +399,8 @@ class various(unittest.TestCase):
                             }
                         }
                     ],
-                    "periodicity": null,
-                    "periodicity_duration": null,
+                    
+                    
                     "price": null,
                     "size": 100.0,
                     "start": null,
@@ -429,8 +429,8 @@ class various(unittest.TestCase):
                             }
                         }
                     ],
-                    "periodicity": null,
-                    "periodicity_duration": null,
+                    
+                    
                     "price": "price",
                     "start": null,
                     "wacc": 0
