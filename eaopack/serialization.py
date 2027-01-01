@@ -74,14 +74,6 @@ def json_serialize_objects(obj) -> dict:
             res.pop("end", None)
             res.pop("freq", None)
             res.pop("profile", None)
-        if res["asset_type"] in (
-            "CHPAsset",
-            "CHPAsset_with_min_load_costs",
-            "CHP_PQ_diagram",
-            "Plant",
-        ):  # some parameters not relevant for Plant-Type assets (could be done inheriting from contract, but not tested)
-            res.pop("periodicity", None)
-            res.pop("periodicity_duration", None)
 
     elif isinstance(obj, Portfolio):
         res = {"assets": obj.assets}
@@ -129,6 +121,12 @@ def json_deserialize_objects(obj):
         elif obj["__class__"] == "Asset":
             obj.pop("__class__", None)
             obj.pop("timegrid", None)
+            # backwards compatibility: files written before periodicity was removed
+            for key in ("periodicity", "periodicity_duration"):
+                if obj.pop(key, None) is not None:
+                    raise ValueError(
+                        f"Asset '{obj.get('name')}': '{key}' is no longer supported"
+                    )
             asset_type = obj["asset_type"]
             obj.pop("asset_type", None)
             res = globals()[asset_type](**obj)
