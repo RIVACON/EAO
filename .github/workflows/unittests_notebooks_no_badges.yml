@@ -19,27 +19,22 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup Conda
-        uses: conda-incubator/setup-miniconda@v3
+      - name: Setup environment
+        uses: mamba-org/setup-micromamba@v3
         with:
-          auto-update-conda: true
-          miniconda-version: "latest"
-          python-version: "3.13.7"
-          channels: conda-forge
-          conda-remove-defaults: "true"
-
-      - name: Create fresh Conda environment
-        run: conda env create --file environment.yml
+          environment-file: environment.yml
+          environment-name: eao_env
+          init-shell: bash
 
       - name: Run tests and coverage...
         id: run_tests_and_coverage
-        run: conda run --no-capture-output --name eao_env pytest --cov=. --cov-report=json:coverage.json
+        run: micromamba run --name eao_env pytest --cov=. --cov-report=json:coverage.json
 
       - name: Run the notebooks...
         id: run_notebooks
         run: |
           export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE
-          conda run --no-capture-output --name eao_env python -m ipykernel install --user --name=eao_env
-          conda run --no-capture-output --name eao_env python doc/source/samples/run_notebook_samples.py
+          micromamba run --name eao_env python -m ipykernel install --user --name=eao_env
+          micromamba run --name eao_env python doc/source/samples/run_notebook_samples.py

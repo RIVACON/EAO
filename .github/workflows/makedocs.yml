@@ -9,40 +9,34 @@ on:
 jobs:
   run-tests:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Setup Conda
-        uses: conda-incubator/setup-miniconda@v3
+      - name: Setup environment
+        uses: mamba-org/setup-micromamba@v3
         with:
-          auto-update-conda: true
-          miniconda-version: "latest"
-          python-version: "3.13.7"
-          activate-environment: eao_env
           environment-file: environment.yml
-          channels: conda-forge
-          conda-remove-defaults: "true"   
-          use-only-actions-cli: true
+          environment-name: eao_env
+          init-shell: bash
+
       - name: Initialize conda and build the docs
         run: |
-          conda init bash
-          source ~/.bashrc
-          conda activate eao_env
-          conda install pandoc
-          # Inject the root folder into Python's search path
-          export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE        
-          # pip install eaopack
-          pip install sphinx nbsphinx sphinx_rtd_theme
-          sphinx-build -b html doc/source/ doc/build
+          micromamba install --name eao_env --yes -c conda-forge pandoc
+          export PYTHONPATH=$PYTHONPATH:$GITHUB_WORKSPACE
+          micromamba run --name eao_env pip install sphinx nbsphinx sphinx_rtd_theme
+          micromamba run --name eao_env sphinx-build -b html doc/source/ doc/build
 
       - name: Upload it into gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config --global user.name "actions-user"
-          git config --global user.email "actions@github.com"          
+          git config --global user.email "actions@github.com"
           git clone https://x-access-token:${GITHUB_TOKEN}@github.com/RIVACON/EAO.git --branch gh-pages --single-branch gh-pages
           cp -r doc/build/* gh-pages/
           cd gh-pages

@@ -7,7 +7,7 @@ channels:
   #  - defaults
 
 dependencies:
-  - python<=3.14.11
+  - python=3.13.*
   - pip
   - jupyter
   - pytest <= 9.2.0
