@@ -23,7 +23,7 @@ sys.path.append(os.path.abspath('../samples/'))
 # -- Project information -----------------------------------------------------
 
 project = 'EAO'
-copyright = '2025'
+copyright = '2027'
 author = 'powered by RIVACON GmbH'
 
 
