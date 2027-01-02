@@ -38,10 +38,11 @@ PPAs, marginal costs and order books.
    samples/marginal_costs/marginal_costs
    samples/order_book/order_book_battery
 
-Reserve marketing
+Reserve markets
 -----------------
 
-Selling FCR and SRL capacity alongside energy, with any asset or with a battery.
+Selling FCR and aFRR (or other) reserve capacity alongside energy, with any asset using the ReserveLink
+or with an amended battery.
 
 .. toctree::
    :maxdepth: 1
