@@ -4,7 +4,8 @@ Continuous integration and testing
 Workflow overview
 -----------------
 
-The GitHub Actions workflows currently cover different events and checks:
+The GitHub Actions workflows cover testing, documentation, coverage, and
+publishing:
 
 .. list-table::
    :header-rows: 1
@@ -13,26 +14,24 @@ The GitHub Actions workflows currently cover different events and checks:
    * - Workflow
      - When it runs
      - What it checks or publishes
-   * - ``Tests and notebook samples``
-     - Pushes to ``develop``; pull requests targeting ``main`` or ``develop``; manual dispatch
-     - Creates the ``eao_env`` Conda environment, runs the full pytest suite with coverage, then executes the sample notebooks.
-   * - ``unittests_update_badges.yml``
-     - Pushes to ``main``; manual dispatch
-     - Runs pytest and publishes the test and coverage badges to ``gh-pages``. Notebook execution is not part of this workflow.
-   * - ``unittests_only.yml``
-     - Manual dispatch
-     - Runs pytest and writes a test status file; it does not publish badges.
-   * - ``makedocs.yml``
-     - Pushes to ``main``; manual dispatch
-     - Builds Sphinx HTML and publishes it to ``gh-pages``. It does not execute the notebook samples.
-   * - ``publish-to-pypi.yml``
-     - Manual dispatch
-     - Builds source and wheel distributions and publishes them to PyPI.
+   * - ``CI`` (``.github/workflows/ci.yml``)
+     - Pushes to ``main`` or ``develop``; pull requests targeting either branch; manual dispatch on any branch
+     - Runs pytest with HTML coverage and executes the sample notebooks. A push to ``main`` also builds and publishes the documentation and HTML coverage report.
+   * - ``Publish package to PyPI`` (``.github/workflows/publish-to-pypi.yml``)
+     - Manual dispatch from ``main``
+     - Builds the source and wheel distributions, publishes with PyPI Trusted Publishing (OIDC), then creates a versioned GitHub release.
 
-The combined test workflow runs ``doc/source/samples/run_notebook_samples.py``.
-That script executes notebooks in the immediate subdirectories of
+The CI workflow runs ``doc/source/samples/run_notebook_samples.py``. That
+script executes notebooks in the immediate subdirectories of
 ``doc/source/samples`` and skips ``large_problems.ipynb``. Pytest runs the
-repository's test suite under ``tests/``.
+repository's test suite under ``tests/``. HTML coverage is published at
+``https://rivacon.github.io/EAO/coverage/`` after successful pushes to
+``main``; reports from other runs are available as workflow artifacts.
+
+Configure the ``eaopack`` project on PyPI with this repository and
+``.github/workflows/publish-to-pypi.yml`` as its trusted publisher before
+running the publish workflow. The workflow is restricted to ``main`` and
+requires no PyPI API token secret.
 
 Run checks locally
 ------------------
@@ -49,7 +48,7 @@ To run the full test suite with coverage and execute the notebook samples:
 
 .. code-block:: bash
 
-   pytest --cov=. --cov-report=term-missing
+   pytest --cov=. --cov-report=term-missing --cov-report=html:htmlcov
    python -m ipykernel install --user --name=eao_env
    export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
    python doc/source/samples/run_notebook_samples.py

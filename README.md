@@ -1,10 +1,8 @@
-[![Tests and notebook samples](https://github.com/RIVACON/EAO/actions/workflows/unittests_notebooks_no_badges.yml/badge.svg?branch=develop)](https://github.com/RIVACON/EAO/actions/workflows/unittests_notebooks_no_badges.yml?query=branch%3Adevelop)
-[![Documentation build and deploy](https://github.com/RIVACON/EAO/actions/workflows/makedocs.yml/badge.svg?branch=main)](https://github.com/RIVACON/EAO/actions/workflows/makedocs.yml?query=branch%3Amain)
-![Test Success](https://github.com/RIVACON/EAO/blob/gh-pages/badges/tests-badge.svg)
-![Notebooks](https://github.com/RIVACON/EAO/blob/gh-pages/badges/notebook-badge.svg)
-![Test Coverage](https://github.com/RIVACON/EAO/blob/gh-pages/badges/coverage-badge.svg)
+[![Tests and notebook samples](https://github.com/RIVACON/EAO/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RIVACON/EAO/actions/workflows/ci.yml?query=branch%3Amain)
 [![documentation](https://img.shields.io/badge/-documentation-blue.svg)](https://rivacon.github.io/EAO/)
 [![RIVACON](https://img.shields.io/badge/powered%20by-RIVACON-lightgrey.svg)](https://www.rivacon.com/en/)
+
+Coverage report: [HTML](https://rivacon.github.io/EAO/coverage/)
 
 # The Energy Asset Optimization (EAO) package
 
